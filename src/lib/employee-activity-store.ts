@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { thaiWorkDate } from "./format";
@@ -11,7 +12,10 @@ let database: DatabaseSync | undefined;
 
 export function activityDb() {
   if (database) return database;
-  const directory = resolve(/* turbopackIgnore: true */ process.env.WORK_HR_DATA_DIR ?? ".work-hr");
+  // Serverless hosts (Vercel) only allow writes under /tmp. Data there is per-instance and
+  // is lost on cold start, so it's only good for demos: use a hosted database for real use.
+  const fallback = process.env.VERCEL ? resolve(tmpdir(), "work-hr") : ".work-hr";
+  const directory = resolve(/* turbopackIgnore: true */ process.env.WORK_HR_DATA_DIR ?? fallback);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(resolve(directory, "employee.sqlite"));
   db.exec(`
@@ -40,19 +44,45 @@ export function sessionHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+/** HMAC key for session cookies. Set WORK_HR_SESSION_SECRET in production (e.g. Vercel env vars). */
+function sessionSecret() {
+  const secret = process.env.WORK_HR_SESSION_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  return process.env.NODE_ENV === "production" ? undefined : "work-hr-dev-only-session-secret-change-me";
+}
+
+export const sessionConfigured = () => Boolean(sessionSecret());
+
+const sign = (payload: string, secret: string) => createHmac("sha256", secret).update(payload).digest("base64url");
+
+/**
+ * Stateless session: the cookie carries the employee id and expiry, signed with the secret,
+ * so login works without a writable database and across serverless instances.
+ */
 export function createEmployeeSession(employee: string) {
-  const token = randomBytes(32).toString("base64url");
-  const db = activityDb();
-  db.prepare("DELETE FROM sessions WHERE expires <= ?").run(Date.now());
-  db.prepare("INSERT INTO sessions VALUES (?, ?, ?)").run(sessionHash(token), employee, Date.now() + SESSION_TTL * 1000);
-  return token;
+  const secret = sessionSecret();
+  if (!secret) throw new Error("WORK_HR_SESSION_SECRET is not set");
+  const payload = Buffer.from(
+    JSON.stringify({ e: employee, x: Date.now() + SESSION_TTL * 1000, n: randomBytes(9).toString("base64url") }),
+  ).toString("base64url");
+  return `${payload}.${sign(payload, secret)}`;
 }
 
 export function findEmployeeSession(token: string | undefined) {
-  if (!token) return undefined;
-  const session = sessionHash(token);
-  const result = activityDb().prepare("SELECT employee FROM sessions WHERE id = ? AND expires > ?").get(session, Date.now());
-  return typeof result?.employee === "string" ? { id: session, employee: result.employee } : undefined;
+  const secret = sessionSecret();
+  if (!token || !secret) return undefined;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return undefined;
+  const expected = Buffer.from(sign(payload, secret));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return undefined;
+  try {
+    const { e, x } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof e !== "string" || typeof x !== "number" || x <= Date.now()) return undefined;
+    return { id: sessionHash(token), employee: e };
+  } catch {
+    return undefined;
+  }
 }
 
 export function punchesFor(employee: string) {
