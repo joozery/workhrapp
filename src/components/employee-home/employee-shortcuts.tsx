@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { ClipboardList, FileText, Fingerprint, UserRound } from "lucide-react";
+
+const shortcuts = [
+  { href: "/attendance", label: "เวลาเข้างาน", icon: Fingerprint, color: "purple" },
+  { href: "/requests", label: "ลา / เบิก", icon: ClipboardList, color: "orange" },
+  { href: "/documents", label: "เอกสาร", icon: FileText, color: "green" },
+  { href: "/profile", label: "โปรไฟล์", icon: UserRound, color: "blue" },
+];
+
+export function EmployeeShortcuts() {
+  return (
+    <nav aria-label="ทางลัดพนักงาน" className="employee-shortcuts">
+      <ul>
+        {shortcuts.map(({ href, label, icon: Icon, color }) => (
+          <li key={href}>
+            <Link href={href}>
+              <span className="employee-shortcut-icon" data-color={color}>
+                <Icon size={23} aria-hidden="true" />
+              </span>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

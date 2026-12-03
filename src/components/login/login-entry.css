@@ -1,0 +1,73 @@
+.login-entry-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  isolation: isolate;
+  display: grid;
+  min-height: 100dvh;
+  align-content: end;
+  justify-items: center;
+  overflow: hidden;
+  padding: 24px 18px calc(clamp(32px, 8dvh, 80px) + env(safe-area-inset-bottom));
+  background: #211638;
+  color: white;
+}
+
+.login-entry-splash > img { object-fit: cover; object-position: center 42%; }
+
+.login-entry-splash::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(0deg, #160e2df5, #21133c98 40%, #21133c14 76%);
+  content: "";
+}
+
+.login-entry-brand {
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  text-align: center;
+}
+
+.login-entry-brand .woo-brand {
+  color: white;
+  font-size: 29px;
+}
+
+.login-entry-brand .woo-brand small, .login-entry-brand p { color: #f0e9ff; }
+
+.login-entry-brand p { font-size: 14px; }
+
+.login-entry-progress {
+  width: 112px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #ffffff45;
+}
+
+.login-entry-progress::after {
+  display: block;
+  width: 48%;
+  height: 100%;
+  border-radius: inherit;
+  background: #e3d6ff;
+  animation: login-entry-slide .75s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes login-entry-slide {
+  to { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-entry-progress::after { animation: none; }
+}
+
+@media (scripting: none) {
+  .login-entry-splash { display: none; }
+  .login-entry-content[hidden] { display: block; }
+}

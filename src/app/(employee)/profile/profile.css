@@ -1,0 +1,134 @@
+.employee-profile {
+  display: grid;
+  gap: 14px;
+  padding: 20px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+
+.employee-profile h1 {
+  color: #21183e;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.profile-hero {
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 20px;
+  background: radial-gradient(ellipse at top right, #7358c7, transparent 68%), #34256e;
+  color: white;
+  box-shadow: 0 5px 16px #34256e20;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-identity > div { min-width: 0; }
+
+.profile-avatar {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #ffffff55;
+  border-radius: 18px;
+  background: #ffffff24;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.profile-identity h2 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.profile-identity p {
+  margin-top: 3px;
+  color: #f0e9ff;
+  font-size: 14px;
+}
+
+.profile-identity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff30;
+  color: #f0e9ff;
+  font-size: 13px;
+}
+
+.profile-identity-meta span, .profile-help {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-identity-meta svg, .profile-help svg { flex-shrink: 0; }
+
+.profile-card {
+  min-width: 0;
+  padding: 14px 16px 4px;
+  border: 1px solid #e9e5f2;
+  border-radius: 14px;
+  background: white;
+}
+
+.profile-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 8px;
+  color: #21183e;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.profile-section-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: #efebfb;
+  color: #543caa;
+}
+
+.profile-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.profile-details > div + div, .profile-demo li + li { border-top: 1px solid #f0edf5; }
+.profile-details dt, .profile-help { color: #625c71; }
+.profile-details dd { color: #29243b; font-weight: 600; text-align: end; }
+.profile-help { padding-inline: 3px; font-size: 13px; }
+
+.profile-demo a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.profile-demo a svg { color: #66569c; }
+.profile-demo a:active { background: #f4f1fa; }
+.profile-demo a:focus-visible { outline: 2px solid #5142bd; outline-offset: 2px; }

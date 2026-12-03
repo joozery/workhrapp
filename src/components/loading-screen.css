@@ -1,0 +1,58 @@
+.app-loading {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 22px 16px;
+  background: radial-gradient(ellipse at center, #eee6ff, #f8f7fc 70%);
+  color: #514969;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.app-loading--document {
+  min-height: min(100%, 460px);
+  padding-block: 28px;
+  background: radial-gradient(ellipse at center, #f0e9ff, #fff 75%);
+}
+
+.app-loading-art {
+  display: grid;
+  width: clamp(138px, 58vw, 240px);
+  max-width: 100%;
+  padding: 9px;
+  place-items: center;
+}
+
+.app-loading--document .app-loading-art { width: 150px; }
+.app-loading-art img { width: 100%; height: auto; }
+
+.app-loading-track {
+  position: relative;
+  width: 110px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2d8fb;
+}
+
+.app-loading-track::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  border-radius: inherit;
+  background: #6450bc;
+  animation: app-loading-slide 1.2s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes app-loading-slide {
+  to { transform: translateX(122%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-track::after { animation: none; }
+}

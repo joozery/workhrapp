@@ -1,0 +1,80 @@
+.print-view {
+  min-height: 100dvh;
+  padding-bottom: 24px;
+  background: var(--gray-4);
+}
+
+.print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--gray-5);
+  background: white;
+}
+
+.print-toolbar button { min-height: 44px; }
+.print-preview { padding: 12px; overflow-x: auto; }
+
+.a4.certificate-document { font-size: 15px; line-height: 2; }
+.certificate-issuer { text-align: center; }
+.certificate-company, .certificate-title { font-size: 18px; font-weight: 700; }
+.certificate-address { font-size: 12px; }
+.certificate-date { margin-top: 24px; text-align: right; }
+.certificate-title { margin: 16px 0; text-align: center; }
+.certificate-document p { text-indent: 48px; }
+
+.certificate-signature {
+  width: min(100%, 280px);
+  margin-top: 64px;
+  margin-left: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+@media screen and (max-width: 600px) {
+  .print-preview {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+}
+
+@media screen {
+  .print-sheet {
+    max-width: 210mm;
+    margin-inline: auto;
+    background: white;
+    box-shadow: 0 2px 14px #2017441f;
+  }
+
+  @supports (transform: scale(tan(atan2(100cqw, 210mm)))) and (container-type: inline-size) {
+    .print-sheet {
+      /* Keep the full sheet visible below the toolbar while preserving A4 proportions. */
+      position: relative;
+      max-width: min(210mm, calc((100dvh - 87px - env(safe-area-inset-top)) * 210 / 297));
+      aspect-ratio: 210 / 297;
+      container-type: inline-size;
+      overflow: clip;
+    }
+
+    .print-sheet > .a4 {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      transform: scale(tan(atan2(100cqw, 210mm)));
+      transform-origin: top left;
+    }
+  }
+}
+
+@media print {
+  .print-view { min-height: 0; padding-bottom: 0; background: white; }
+  .print-toolbar { display: none; }
+  .print-preview { padding: 0; overflow: visible; }
+}
