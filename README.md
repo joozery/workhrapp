@@ -39,4 +39,11 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Use Node.js 22.13+ and open `http://localhost:3000`. Sign in with the demo account shown under **ดูบัญชีทดลอง**, open **เข้างาน**, and register a passkey before checking in. Work HR uses WebAuthn user verification and stores a public credential, never a fingerprint, face image, or PIN.
 
-Attendance timestamps and notification read states are stored in SQLite under `.work-hr/`. For HTTPS hosting, set `WORK_HR_ORIGIN` to the public origin (for example, `https://hr.example.com`) and `WORK_HR_DATA_DIR` to a writable persistent directory on the Node server. The account and document requests use demo data. Recorded attendance is shown separately from the sample payroll and history.
+Attendance, passkeys and notification read states are stored in MongoDB. Set these environment variables (locally in `.env.local`, in production in your host's settings):
+
+- `MONGODB_URI`: connection string, for example a MongoDB Atlas `mongodb+srv://…` URI
+- `MONGODB_DB`: database name (default `workhr`)
+- `WORK_HR_SESSION_SECRET`: at least 32 random characters, used to sign login cookies
+- `WORK_HR_ORIGIN`: the public HTTPS origin (for example `https://hr.example.com`), needed for passkeys
+
+Collections and indexes are created on first connection. The account, payroll and document requests still use demo data. Recorded attendance is shown separately from the sample payroll and history.

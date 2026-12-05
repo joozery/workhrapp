@@ -1,44 +1,10 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { thaiWorkDate } from "./format";
+import { collections, isDuplicateKey } from "./mongodb";
 import type { Ceremony, Punch } from "./employee-activity-types";
 
 export const EMPLOYEE_SESSION = "work_hr_employee";
 export const SESSION_TTL = 60 * 60 * 8;
-let database: DatabaseSync | undefined;
-
-export function activityDb() {
-  if (database) return database;
-  // Serverless hosts (Vercel) only allow writes under /tmp. Data there is per-instance and
-  // is lost on cold start, so it's only good for demos: use a hosted database for real use.
-  const fallback = process.env.VERCEL ? resolve(tmpdir(), "work-hr") : ".work-hr";
-  const directory = resolve(/* turbopackIgnore: true */ process.env.WORK_HR_DATA_DIR ?? fallback);
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(resolve(directory, "employee.sqlite"));
-  db.exec(`
-    PRAGMA busy_timeout = 5000;
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, employee TEXT NOT NULL, expires INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS challenges (
-      value TEXT PRIMARY KEY, session TEXT NOT NULL, ceremony TEXT NOT NULL, origin TEXT NOT NULL, expires INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS passkeys (
-      id TEXT PRIMARY KEY, employee TEXT NOT NULL, rp TEXT NOT NULL, key TEXT NOT NULL, counter INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS punches (
-      employee TEXT NOT NULL, date TEXT NOT NULL, checkIn TEXT NOT NULL, checkOut TEXT,
-      PRIMARY KEY (employee, date)
-    );
-    CREATE TABLE IF NOT EXISTS read_notices (
-      employee TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (employee, id)
-    );
-  `);
-  database = db;
-  return db;
-}
 
 export function sessionHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -85,18 +51,32 @@ export function findEmployeeSession(token: string | undefined) {
   }
 }
 
-export function punchesFor(employee: string) {
-  return activityDb().prepare("SELECT date, checkIn, checkOut FROM punches WHERE employee = ? ORDER BY date DESC LIMIT 90").all(employee) as Punch[];
+export async function punchesFor(employee: string): Promise<Punch[]> {
+  const { punches } = await collections();
+  return punches.find({ employee }, { projection: { _id: 0, date: 1, checkIn: 1, checkOut: 1 } })
+    .sort({ date: -1 }).limit(90).toArray();
 }
 
-export function recordPunch(employee: string, ceremony: Exclude<Ceremony, "register">, now: Date) {
-  const db = activityDb();
+export async function recordPunch(employee: string, ceremony: Exclude<Ceremony, "register">, now: Date) {
+  const { punches } = await collections();
   const date = thaiWorkDate(now);
   const timestamp = now.toISOString();
-  const result = ceremony === "check-in"
-    ? db.prepare("INSERT INTO punches (employee, date, checkIn) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
-      .run(employee, date, timestamp)
-    : db.prepare("UPDATE punches SET checkOut = ? WHERE employee = ? AND date = ? AND checkOut IS NULL AND checkIn <= ?")
-      .run(timestamp, employee, date, timestamp);
-  return result.changes === 1;
+  if (ceremony === "check-in") {
+    try {
+      const result = await punches.updateOne(
+        { employee, date },
+        { $setOnInsert: { employee, date, checkIn: timestamp, checkOut: null } },
+        { upsert: true },
+      );
+      return result.upsertedCount === 1;
+    } catch (error) {
+      if (isDuplicateKey(error)) return false;
+      throw error;
+    }
+  }
+  const result = await punches.updateOne(
+    { employee, date, checkOut: null, checkIn: { $lte: timestamp } },
+    { $set: { checkOut: timestamp } },
+  );
+  return result.modifiedCount === 1;
 }

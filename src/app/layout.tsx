@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Thai } from "next/font/google";
 import { Theme } from "@radix-ui/themes";
+import { NativeStatusBar } from "@/components/native-status-bar";
 import "./globals.css";
 
 const notoThai = Noto_Sans_Thai({
@@ -19,14 +20,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#5142bd",
+  themeColor: "#111111",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="th" className={`${notoThai.variable} antialiased`}>
       <body>
-        <Theme accentColor="iris" grayColor="slate" radius="large" scaling="100%">
+        <Theme accentColor="yellow" grayColor="slate" radius="large" scaling="100%">
+          <NativeStatusBar />
           {children}
         </Theme>
       </body>

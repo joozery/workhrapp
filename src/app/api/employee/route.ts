@@ -5,8 +5,9 @@ import {
 } from "@simplewebauthn/server";
 import { type NextRequest } from "next/server";
 import {
-  activityDb, EMPLOYEE_SESSION, findEmployeeSession, punchesFor, recordPunch,
+  EMPLOYEE_SESSION, findEmployeeSession, punchesFor, recordPunch,
 } from "@/lib/employee-activity-store";
+import { collections, isDuplicateKey } from "@/lib/mongodb";
 import { thaiWorkDate } from "@/lib/format";
 import type { EmployeeActivity, EmployeeNotice } from "@/lib/employee-activity-types";
 import { docRequests, fullName, getEmployee } from "@/lib/mock";
@@ -17,12 +18,13 @@ function webOrigin(request: NextRequest) {
   return origin.origin === new URL(request.url).origin && origin.hostname === "localhost" ? origin : undefined;
 }
 
-function credentialsFor(employee: string, rp: string) {
-  return activityDb().prepare("SELECT id, key, counter FROM passkeys WHERE employee = ? AND rp = ?")
-    .all(employee, rp) as Array<{ id: string; key: string; counter: number }>;
+async function credentialsFor(employee: string, rp: string) {
+  const { passkeys } = await collections();
+  const docs = await passkeys.find({ employee, rp }).toArray();
+  return docs.map(({ _id, key, counter }) => ({ id: _id, key, counter }));
 }
 
-function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
+async function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
   const notices: Omit<EmployeeNotice, "read">[] = docRequests
     .filter(request => request.employeeId === employee && request.status !== "pending")
     .map(request => ({
@@ -39,19 +41,20 @@ function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
     }
   }
 
-  const read = new Set(activityDb().prepare("SELECT id FROM read_notices WHERE employee = ?").all(employee).map(row => row.id));
+  const { readNotices } = await collections();
+  const read = new Set((await readNotices.find({ employee }).toArray()).map(row => row.id));
   return notices.toSorted((a, b) => b.timestamp.localeCompare(a.timestamp))
     .map(notice => ({ ...notice, read: read.has(notice.id) }));
 }
 
-function state(employee?: string, rp?: string): EmployeeActivity {
-  const punches = employee ? punchesFor(employee) : [];
+async function state(employee?: string, rp?: string): Promise<EmployeeActivity> {
+  const punches = employee ? await punchesFor(employee) : [];
   return {
     signedIn: Boolean(employee),
-    hasPasskey: Boolean(employee && rp && credentialsFor(employee, rp).length),
+    hasPasskey: Boolean(employee && rp && (await credentialsFor(employee, rp)).length),
     today: thaiWorkDate(new Date()),
     punches,
-    notices: employee ? noticesFor(employee, punches) : [],
+    notices: employee ? await noticesFor(employee, punches) : [],
   };
 }
 
@@ -59,9 +62,9 @@ function error(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
 
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const session = findEmployeeSession(request.cookies.get(EMPLOYEE_SESSION)?.value);
-  return Response.json(state(session?.employee, webOrigin(request)?.hostname), {
+  return Response.json(await state(session?.employee, webOrigin(request)?.hostname), {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -78,22 +81,30 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return error("คำขอไม่ถูกต้อง");
 
-  const db = activityDb();
+  const { passkeys, challenges, readNotices } = await collections();
   const rpID = origin.hostname;
   if (body.action === "read-notices") {
-    const currentNotices = noticesFor(session.employee, punchesFor(session.employee));
-    const markRead = db.prepare("INSERT INTO read_notices VALUES (?, ?) ON CONFLICT DO NOTHING");
-    for (const notice of currentNotices) {
-      if (!notice.read) markRead.run(session.employee, notice.id);
+    const currentNotices = await noticesFor(session.employee, await punchesFor(session.employee));
+    const unread = currentNotices.filter(notice => !notice.read);
+    if (unread.length) {
+      await readNotices.bulkWrite(unread.map(notice => ({
+        updateOne: {
+          filter: { employee: session.employee, id: notice.id },
+          update: { $setOnInsert: { employee: session.employee, id: notice.id } },
+          upsert: true,
+        },
+      })), { ordered: false }).catch(error => {
+        if (!isDuplicateKey(error)) throw error;
+      });
     }
-    return Response.json(state(session.employee, rpID));
+    return Response.json(await state(session.employee, rpID));
   }
 
   const ceremony: unknown = body.ceremony;
   if (ceremony !== "register" && ceremony !== "check-in" && ceremony !== "check-out") return error("คำขอไม่ถูกต้อง");
 
   if (body.action === "options") {
-    const credentials = credentialsFor(session.employee, rpID).map(({ id }) => ({ id }));
+    const credentials = (await credentialsFor(session.employee, rpID)).map(({ id }) => ({ id }));
     if (ceremony !== "register" && !credentials.length) return error("กรุณาตั้งค่าการยืนยันตัวตนบนอุปกรณ์ก่อน");
 
     const employee = getEmployee(session.employee);
@@ -110,9 +121,9 @@ export async function POST(request: NextRequest) {
         })
       : await generateAuthenticationOptions({ rpID, allowCredentials: credentials, userVerification: "required" });
 
-    db.prepare("DELETE FROM challenges WHERE expires <= ?").run(Date.now());
-    db.prepare("INSERT INTO challenges VALUES (?, ?, ?, ?, ?)")
-      .run(options.challenge, session.id, ceremony, origin.origin, Date.now() + 120_000);
+    await challenges.insertOne({
+      _id: options.challenge, session: session.id, ceremony, origin: origin.origin, expiresAt: new Date(Date.now() + 120_000),
+    });
 
     return Response.json(options);
   }
@@ -121,9 +132,10 @@ export async function POST(request: NextRequest) {
     return error("คำขอไม่ถูกต้อง");
   }
 
-  const challenge = db.prepare(
-    "DELETE FROM challenges WHERE value = ? AND session = ? AND ceremony = ? AND origin = ? AND expires > ? RETURNING value",
-  ).get(body.challenge, session.id, ceremony, origin.origin, Date.now());
+  // The TTL index sweeps expired challenges lazily, so check expiresAt here too.
+  const challenge = await challenges.findOneAndDelete({
+    _id: body.challenge, session: session.id, ceremony, origin: origin.origin, expiresAt: { $gt: new Date() },
+  });
 
   if (!challenge) return error("รายการยืนยันตัวตนหมดอายุ กรุณาลองอีกครั้ง", 409);
 
@@ -133,9 +145,9 @@ export async function POST(request: NextRequest) {
       const result = await verifyRegistrationResponse({ ...expected, response: body.response as RegistrationResponseJSON });
       if (!result.verified) return error("ตั้งค่าการยืนยันตัวตนไม่สำเร็จ");
       const { id, publicKey, counter } = result.registrationInfo.credential;
-      db.prepare("INSERT INTO passkeys VALUES (?, ?, ?, ?, ?)").run(id, session.employee, rpID, Buffer.from(publicKey).toString("base64"), counter);
+      await passkeys.insertOne({ _id: id, employee: session.employee, rp: rpID, key: Buffer.from(publicKey).toString("base64"), counter });
     } else {
-      const saved = credentialsFor(session.employee, rpID).find(credential => credential.id === body.response.id);
+      const saved = (await credentialsFor(session.employee, rpID)).find(credential => credential.id === body.response.id);
       if (!saved) return error("ไม่พบอุปกรณ์ที่ลงทะเบียนไว้");
       const result = await verifyAuthenticationResponse({
         ...expected,
@@ -143,9 +155,12 @@ export async function POST(request: NextRequest) {
         credential: { id: saved.id, publicKey: Buffer.from(saved.key, "base64"), counter: saved.counter },
       });
       if (!result.verified) return error("ยืนยันตัวตนไม่สำเร็จ");
-      const { changes } = db.prepare("UPDATE passkeys SET counter = ? WHERE id = ? AND counter = ?")
-        .run(result.authenticationInfo.newCounter, saved.id, saved.counter);
-      if (changes !== 1 || !recordPunch(session.employee, ceremony, new Date())) {
+      // matchedCount, not modifiedCount: many authenticators always report counter 0.
+      const { matchedCount } = await passkeys.updateOne(
+        { _id: saved.id, counter: saved.counter },
+        { $set: { counter: result.authenticationInfo.newCounter } },
+      );
+      if (matchedCount !== 1 || !(await recordPunch(session.employee, ceremony, new Date()))) {
         return error("ไม่สามารถลงเวลาซ้ำหรือออกงานก่อนเข้างานได้", 409);
       }
     }
@@ -153,5 +168,5 @@ export async function POST(request: NextRequest) {
     return error("ยืนยันตัวตนไม่สำเร็จ กรุณาลองอีกครั้ง");
   }
 
-  return Response.json(state(session.employee, rpID));
+  return Response.json(await state(session.employee, rpID));
 }
