@@ -13,7 +13,7 @@ export default function LoginPage() {
     <LoginEntry>
       <main className="login-shell">
         <div className="login-panel">
-          <WooBrand logoSrc="/wooyou-header-logo.webp" />
+          <WooBrand />
           <LoginPhoto />
           <EmployeeLoginForm demoCode={demoEmployee.code} demoPassword={DEMO_EMPLOYEE_PASSWORD} />
         </div>

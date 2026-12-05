@@ -1,20 +1,22 @@
 import Image from "next/image";
-import { BriefcaseBusiness } from "lucide-react";
 
 type WooBrandProps = {
   inverse?: boolean;
-  logoSrc?: string;
 };
 
-export function WooBrand({ inverse = false, logoSrc }: WooBrandProps) {
+export function WooBrand({ inverse = false }: WooBrandProps) {
   return (
     <div className={inverse ? "woo-brand woo-brand--inverse" : "woo-brand"}>
-      {logoSrc ? (
-        <Image src={logoSrc} alt="" width={38} height={38} className="shrink-0" unoptimized />
-      ) : (
-        <span className="woo-brand-icon"><BriefcaseBusiness size={22} aria-hidden="true" /></span>
-      )}
-      <span>Work <small>HR</small></span>
+      <Image
+        src={inverse ? "/tyre-space-logo-inverse.svg" : "/tyre-space-logo.svg"}
+        alt="Tyre Space"
+        width={128}
+        height={36}
+        className="woo-brand-logo"
+        unoptimized
+        loading="eager"
+      />
+      <small>HR</small>
     </div>
   );
 }

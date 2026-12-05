@@ -1,12 +1,12 @@
 .employee-app {
-  --employee-surface: #f5f4fa;
+  --employee-surface: #f6f6f4;
   width: min(100%, 504px);
   min-height: 100dvh;
   margin-inline: auto;
   padding-bottom: calc(108px + env(safe-area-inset-bottom));
   background: var(--employee-surface);
-  box-shadow: 0 0 48px #20174414;
-  color: #21183e;
+  box-shadow: 0 0 48px #00000014;
+  color: #161616;
 }
 
 .employee-header {
@@ -20,31 +20,15 @@
   padding: calc(8px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
   border-radius: 0 0 24px 24px;
   background:
-    radial-gradient(ellipse at 90% -20%, #8a6be0 0%, transparent 60%),
-    linear-gradient(135deg, #5142bd 0%, #3c287f 100%);
-  box-shadow: 0 8px 24px -12px #3c287f80;
+    radial-gradient(ellipse at 90% -20%, #ffdb0038 0%, transparent 60%),
+    linear-gradient(135deg, #111111 0%, #000000 100%);
+  box-shadow: 0 8px 24px -12px #00000080;
   color: white;
 }
 
 .employee-header .woo-brand { font-size: 20px; }
-.employee-header .woo-brand-icon { width: 38px; height: 38px; border-radius: 12px; }
+.employee-header .woo-brand-logo { height: 36px; }
 
-/* White-on-purple brand variant */
-.woo-brand--inverse { color: white; }
-.woo-brand--inverse .woo-brand-icon {
-  background: white;
-  color: #5142bd;
-  box-shadow: 0 4px 12px -4px #1a103f66;
-}
-.woo-brand--inverse small {
-  margin-left: 2px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #ffffff26;
-  color: #f0eaff;
-  font-size: 11px;
-  vertical-align: 3px;
-}
 
 .employee-header-button {
   display: grid;
@@ -71,7 +55,7 @@
   padding-inline: 4px;
   border-radius: 999px;
   background: #e5484d;
-  box-shadow: 0 0 0 2px #4a37a3;
+  box-shadow: 0 0 0 2px #111111;
   color: white;
   font-size: 10px;
   font-weight: 700;
@@ -94,12 +78,12 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: 16px;
-  background: #ede8fb;
+  background: #fff6c8;
 }
 
 .employee-hero-photo { position: absolute; inset: 0 0 0 auto; width: 34%; max-width: 115px; z-index: -1; }
 .employee-hero-photo img { object-fit: cover; object-position: center 38%; }
-.employee-hero-photo::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, #ede8fb, transparent 48%); }
+.employee-hero-photo::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, #fff6c8, transparent 48%); }
 .employee-hero-copy { padding: 13px 16px; width: 74%; }
 .employee-hero-copy h1 { margin-block: 3px; }
 
@@ -108,14 +92,14 @@
   gap: 14px;
   border-radius: 20px;
   padding: 17px;
-  background: radial-gradient(ellipse at top right, #7558d0, transparent 65%), #473299;
+  background: radial-gradient(ellipse at top right, #ffdb0030, transparent 65%), #161616;
   color: white;
-  box-shadow: 0 6px 16px #48339a22;
+  box-shadow: 0 6px 16px #00000022;
 }
 
 .employee-attendance-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .employee-attendance-top h2 { display: flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700; }
-.employee-attendance-top p { margin-top: 3px; color: #f0eaff; font-size: 13px; }
+.employee-attendance-top p { margin-top: 3px; color: #ececec; font-size: 13px; }
 .employee-attendance-top .rt-Badge { background: #fff; }
 .employee-attendance-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
@@ -126,7 +110,7 @@
   background: #ffffff12;
 }
 
-.employee-attendance-times dt { display: flex; align-items: center; gap: 6px; color: #f0eaff; font-size: 13px; }
+.employee-attendance-times dt { display: flex; align-items: center; gap: 6px; color: #ececec; font-size: 13px; }
 .employee-attendance-times dd { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
 
 .employee-attendance-link {
@@ -136,8 +120,8 @@
   min-height: 44px;
   padding-inline: 13px;
   border-radius: 13px;
-  background: white;
-  color: #3c287f;
+  background: #ffdb00;
+  color: #111111;
   font-size: 14px;
   font-weight: 700;
 }
@@ -161,11 +145,11 @@
   width: 49px;
   height: 49px;
   place-items: center;
-  border: 1px solid #e9e5f2;
+  border: 1px solid #e8e8e4;
   border-radius: 50%;
   background: white;
 }
-.employee-shortcut-icon[data-color="purple"] { color: #5037a7; }
+.employee-shortcut-icon[data-color="purple"] { color: #111111; }
 .employee-shortcut-icon[data-color="orange"] { color: #944a17; }
 .employee-shortcut-icon[data-color="green"] { color: #266b59; }
 .employee-shortcut-icon[data-color="blue"] { color: #2e60a0; }
@@ -186,7 +170,7 @@
   z-index: -1;
   inset: 0;
   background: #fff;
-  border-top: 1px solid #e9e3f2;
+  border-top: 1px solid #e8e8e4;
   mask-image: radial-gradient(circle at 50% 5px, transparent 32px, #000 33px);
   pointer-events: none;
   content: "";
@@ -224,7 +208,7 @@
   grid-template-rows: auto;
   align-content: end;
   padding-bottom: 4px;
-  color: #483499;
+  color: #111111;
   font-weight: 700;
 }
 
@@ -236,18 +220,19 @@
   height: 54px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: #5142bd;
-  box-shadow: 0 4px 10px #3c287f40;
-  color: white;
+  background: #ffdb00;
+  box-shadow: 0 4px 10px #00000033;
+  color: #111111;
 }
 
 .app-nav[data-app="employee"] .app-nav-link[data-primary="true"][aria-current="page"] .app-nav-icon {
-  background: #36246f;
-  box-shadow: 0 0 0 2px #e5ddfc;
+  background: #111111;
+  box-shadow: 0 0 0 2px #ffdb00;
+  color: #ffdb00;
 }
 
 .app-nav[data-app="employee"] .app-nav-link:active {
-  background: #f3effa;
+  background: #f3f3ef;
 }
 
 .app-nav[data-app="employee"] .app-nav-link[data-primary="true"]:active {
@@ -257,6 +242,6 @@
 .employee-header a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
 .employee-shortcuts a:focus-visible, .employee-attendance-link:focus-visible {
-  outline: 2px solid #6949c5;
+  outline: 2px solid #111111;
   outline-offset: 3px;
 }

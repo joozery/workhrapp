@@ -91,7 +91,7 @@ export function DocumentsClient({ employeeId, months, initialRequests }: { emplo
           <Card key={m} asChild>
             <Link href={`/print/slip/${employeeId}_${m}`}>
               <Flex justify="between" align="center">
-                <Flex gap="2" align="center"><FileText size={18} color="var(--accent-9)" /><Text size="2">{thaiMonth(m)}</Text></Flex>
+                <Flex gap="2" align="center"><FileText size={18} color="var(--accent-11)" /><Text size="2">{thaiMonth(m)}</Text></Flex>
                 <ChevronRight size={18} color="var(--gray-9)" />
               </Flex>
             </Link>

@@ -48,7 +48,7 @@
     max-width: 210mm;
     margin-inline: auto;
     background: white;
-    box-shadow: 0 2px 14px #2017441f;
+    box-shadow: 0 2px 14px #0000001f;
   }
 
   @supports (transform: scale(tan(atan2(100cqw, 210mm)))) and (container-type: inline-size) {

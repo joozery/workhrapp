@@ -29,7 +29,7 @@ export function LoginEntry({ children }: { children: ReactNode }) {
             transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
           >
             <Image
-              src="/wooyou-team.webp"
+              src="/tyre-space-team.webp"
               alt=""
               fill
               sizes="100vw"
@@ -38,7 +38,7 @@ export function LoginEntry({ children }: { children: ReactNode }) {
               unoptimized
             />
             <div className="login-entry-brand">
-              <WooBrand logoSrc="/wooyou-header-logo.webp" />
+              <WooBrand inverse />
               <p>กำลังเปิดแอป…</p>
               <span className="login-entry-progress" aria-hidden="true" />
             </div>
