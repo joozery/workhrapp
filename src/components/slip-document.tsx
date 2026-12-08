@@ -8,7 +8,7 @@ export function SlipDocument({ employee: e, month, slip, docs }: { employee: Cur
   return (
     <div className="a4">
       <div style={{ textAlign: "center", marginBottom: 24 }}>
-        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/logo" alt="" className="doc-logo" />}
+        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/logo" alt="" className="doc-logo" style={{ display: "block", margin: "0 auto 10px", height: 64, width: "auto", maxWidth: 220, objectFit: "contain" }} />}
         <div style={{ fontSize: 26, fontWeight: 700 }}>{company.name}</div>
         <div style={{ fontSize: 14 }}>{company.address}</div>
         {(company.taxId || company.phone) && <div style={{ fontSize: 13 }}>{[company.taxId && `เลขประจำตัวผู้เสียภาษี ${company.taxId}`, company.phone && `โทร ${company.phone}`].filter(Boolean).join(" · ")}</div>}
@@ -54,7 +54,7 @@ export function SlipDocument({ employee: e, month, slip, docs }: { employee: Cur
       <div className="slip-sign" style={{ marginTop: 90, display: "flex", justifyContent: "space-between", fontSize: 16 }}>
         <div style={{ textAlign: "center" }}>........................................<br />{docs.slip.receiverLabel}</div>
         <div style={{ textAlign: "center", position: "relative" }}>
-          {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/signature" alt="" className="doc-signature doc-signature-slip" />}
+          {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/signature" alt="" className="doc-signature doc-signature-slip" style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", margin: "0 0 -22px", height: 52, width: "auto", maxWidth: 170, objectFit: "contain" }} />}
           ........................................<br />{docs.slip.payerLabel}
         </div>
       </div>
