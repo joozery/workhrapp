@@ -44,6 +44,7 @@
 /* Phones: show the document at a readable size (real text, not a shrunken A4 page) and stack its columns. */
 @media screen and (max-width: 600px) {
   .print-view { padding-bottom: 0; background: #f6f6f4; }
+  .print-only-desktop { display: none; }
   .print-preview { padding: 12px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); }
   .print-view .print-sheet { max-width: none; aspect-ratio: auto; overflow: visible; container-type: normal; border-radius: 16px; }
   .print-view .print-sheet > .a4 { position: static; inset: auto; width: auto; min-height: 0; transform: none; padding: 20px 16px; font-size: 15px; border-radius: 16px; }
