@@ -6,7 +6,7 @@ import { Badge, Box, Button, Callout, Card, Dialog, Flex, Select, Tabs, Text, Te
 import { Info, Plus } from "lucide-react";
 import { RequestBadge } from "@/components/status-badge";
 import { baht, thaiDate } from "@/lib/format";
-import { submitAdvance, submitLeave, submitOt, type FormResult } from "./actions";
+import { submitAdvance, submitLeave, submitOt, submitPunchFix, type FormResult } from "./actions";
 
 type Status = "pending" | "approved" | "rejected";
 type LeaveRow = { id: string; type: string; from: string; to: string; days: number; reason: string; status: Status; note?: string };
@@ -32,9 +32,10 @@ function useSubmit(onDone: () => void) {
 
 type Balance = { type: string; quota: number; used: number };
 
+type FixRow = { id: string; date: string; checkIn: string; checkOut: string; reason: string; status: Status; decisionNote?: string };
 type OtRow = { id: string; date: string; hours: number; reason: string; status: Status; decisionNote?: string };
 
-export function RequestsClient({ today, salary, balances, leaves, advances, overtimes }: { today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; overtimes: OtRow[] }) {
+export function RequestsClient({ today, salary, balances, leaves, advances, overtimes, fixes }: { today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; overtimes: OtRow[]; fixes: FixRow[] }) {
   const [advOpen, setAdvOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [amount, setAmount] = useState("");
@@ -45,6 +46,9 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
   const adv = useSubmit(() => { setAdvOpen(false); setAmount(""); setNote(""); });
   const [otOpen, setOtOpen] = useState(false);
   const [ot, setOt] = useState({ date: today, hours: "1", reason: "" });
+  const [fixOpen, setFixOpen] = useState(false);
+  const [fix, setFix] = useState({ date: today, checkIn: "08:30", checkOut: "", reason: "" });
+  const fixSub = useSubmit(() => { setFixOpen(false); setFix({ date: today, checkIn: "08:30", checkOut: "", reason: "" }); });
   const otSub = useSubmit(() => { setOtOpen(false); setOt({ date: today, hours: "1", reason: "" }); });
   const lv = useSubmit(() => { setLeaveOpen(false); setLeave({ type: "personal", startDate: today, endDate: today, reason: "" }); setLeaveFile(null); });
 
@@ -55,6 +59,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
           <Tabs.Trigger value="advance">เบิกเงินล่วงหน้า</Tabs.Trigger>
           <Tabs.Trigger value="leave">ลางาน</Tabs.Trigger>
           <Tabs.Trigger value="ot">ขอ OT</Tabs.Trigger>
+          <Tabs.Trigger value="fix">แก้เวลา</Tabs.Trigger>
         </Tabs.List>
 
         <Tabs.Content value="advance">
@@ -119,6 +124,42 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
                   <Box>
                     <Text as="p" weight="bold">{o.hours} ชั่วโมง</Text>
                     <Text as="p" size="1" color="gray">{thaiDate(o.date)}{o.reason && ` · ${o.reason}`}</Text>
+                    {o.decisionNote && <Text as="p" size="1" color="gray">หมายเหตุ: {o.decisionNote}</Text>}
+                  </Box>
+                  <RequestBadge status={o.status} />
+                </Flex>
+              </Card>
+            ))}
+          </Flex>
+        </Tabs.Content>
+
+        <Tabs.Content value="fix">
+          <Callout.Root my="3" size="1">
+            <Callout.Icon><Info size={16} /></Callout.Icon>
+            <Callout.Text>ลืมสแกนหรือเวลาผิด? ส่งคำขอให้ HR แก้ไขเวลาเข้า-ออกงานย้อนหลังได้ไม่เกิน 30 วัน</Callout.Text>
+          </Callout.Root>
+          <Dialog.Root open={fixOpen} onOpenChange={(o) => { setFixOpen(o); fixSub.clear(); }}>
+            <Dialog.Trigger><Button className="w-full" size="3" mb="3"><Plus size={16} /> ขอแก้ไขเวลา</Button></Dialog.Trigger>
+            <Dialog.Content maxWidth="420px">
+              <Dialog.Title>ขอแก้ไขเวลาลงเวลา</Dialog.Title>
+              <Flex direction="column" gap="3">
+                <TextField.Root type="date" max={today} value={fix.date} onChange={(e) => setFix({ ...fix, date: e.target.value })} />
+                <label><Text size="1" color="gray">เวลาเข้างานที่ถูกต้อง</Text><TextField.Root type="time" value={fix.checkIn} onChange={(e) => setFix({ ...fix, checkIn: e.target.value })} /></label>
+                <label><Text size="1" color="gray">เวลาออกงานที่ถูกต้อง (ถ้ามี)</Text><TextField.Root type="time" value={fix.checkOut} onChange={(e) => setFix({ ...fix, checkOut: e.target.value })} /></label>
+                <TextField.Root placeholder="เหตุผล เช่น ลืมสแกนเข้างาน" maxLength={300} value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} />
+                {fixSub.error && <Text size="2" color="red" role="alert">{fixSub.error}</Text>}
+                <Button disabled={fixSub.pending || !fix.checkIn} onClick={() => fixSub.run(() => submitPunchFix({ date: fix.date, checkIn: fix.checkIn, checkOut: fix.checkOut, reason: fix.reason }))}>{fixSub.pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
+              </Flex>
+            </Dialog.Content>
+          </Dialog.Root>
+          <Flex direction="column" gap="2" pb="4">
+            {fixes.length === 0 && <Card><Text size="2" color="gray">ยังไม่มีคำขอแก้ไขเวลา</Text></Card>}
+            {fixes.map((o) => (
+              <Card key={o.id}>
+                <Flex justify="between" align="center" gap="2">
+                  <Box>
+                    <Text as="p" weight="bold">{o.checkIn}{o.checkOut && `–${o.checkOut}`}</Text>
+                    <Text as="p" size="1" color="gray">{o.date && thaiDate(o.date)}{o.reason && ` · ${o.reason}`}</Text>
                     {o.decisionNote && <Text as="p" size="1" color="gray">หมายเหตุ: {o.decisionNote}</Text>}
                   </Box>
                   <RequestBadge status={o.status} />

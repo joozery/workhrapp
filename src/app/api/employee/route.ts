@@ -29,7 +29,7 @@ async function noticesFor(employee: string, punches: EmployeeActivity["punches"]
     leaves.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
     requests.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
   ]);
-  const REQUEST_TITLE = { advance: "คำขอเบิกเงินล่วงหน้า", slip: "คำขอสลิปย้อนหลัง", certificate: "คำขอหนังสือรับรอง", ot: "คำขอ OT" } as const;
+  const REQUEST_TITLE = { advance: "คำขอเบิกเงินล่วงหน้า", slip: "คำขอสลิปย้อนหลัง", certificate: "คำขอหนังสือรับรอง", ot: "คำขอ OT", punch: "คำขอแก้ไขเวลาลงเวลา" } as const;
   const verdict = (status: string) => (status === "approved" ? "ได้รับอนุมัติ" : "ไม่ได้รับอนุมัติ");
   const notices: Omit<EmployeeNotice, "read">[] = [
     ...decidedLeaves.map(leave => ({

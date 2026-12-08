@@ -24,9 +24,9 @@ export type LeaveDoc = {
   attachment?: { key: string; name: string; type: string; size: number }; // medical certificate etc., stored in the S3/R2 bucket (see lib/storage.ts)
 };
 export type RequestDoc = {
-  _id: string; employee: string; kind: "advance" | "slip" | "certificate" | "ot"; status: DecisionStatus; createdAt: string;
+  _id: string; employee: string; kind: "advance" | "slip" | "certificate" | "ot" | "punch"; status: DecisionStatus; createdAt: string;
   decidedBy?: string; decidedAt?: string; decisionNote?: string;
-  amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; otDate?: string; otHours?: number;
+  amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; otDate?: string; otHours?: number; fixDate?: string; fixIn?: string; fixOut?: string;
 };
 export type TaskStatus = "todo" | "doing" | "submitted" | "done";
 export type TaskDoc = {

@@ -122,3 +122,22 @@ export async function submitOt(input: { date: string; hours: number; reason: str
   revalidatePath("/requests");
   return { ok: true };
 }
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Ask HR to correct a day's punch (forgot to scan, wrong time). Within the last 30 days; HR applies it on approval. */
+export async function submitPunchFix(input: { date: string; checkIn: string; checkOut: string; reason: string }): Promise<FormResult> {
+  const me = await requireEmployee();
+  const { date, checkIn, checkOut } = input;
+  const note = String(input.reason ?? "").trim().slice(0, 300);
+  const today = todayBangkok();
+  if (!validDate(date) || date > today || date < addDays(today, -30)) return fail("แก้ไขเวลาย้อนหลังได้ไม่เกิน 30 วัน");
+  if (!HHMM.test(checkIn) || (checkOut && (!HHMM.test(checkOut) || checkOut <= checkIn))) return fail("เวลาไม่ถูกต้อง (เวลาออกต้องหลังเวลาเข้า)");
+  if (note.length < 2) return fail("กรุณาระบุเหตุผล");
+  const { requests } = await collections();
+  if (await requests.countDocuments({ employee: me._id, kind: "punch", fixDate: date, status: "pending" })) return fail("มีคำขอแก้ไขเวลาของวันนี้รออนุมัติอยู่แล้ว");
+  if ((await requests.countDocuments({ employee: me._id, kind: "punch", status: "pending" })) >= MAX_PENDING) return fail("มีคำขอรออนุมัติหลายรายการแล้ว กรุณารอการพิจารณา");
+  await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "punch", status: "pending", createdAt: new Date().toISOString(), fixDate: date, fixIn: checkIn, ...(checkOut ? { fixOut: checkOut } : {}), note });
+  revalidatePath("/requests");
+  return { ok: true };
+}
