@@ -248,3 +248,7 @@ body {
   .login-content { padding-bottom: 0; }
   .login-form { margin-top: 16px; }
 }
+
+/* Radix focus rings follow the accent (yellow); keep them neutral so focus doesn't glow yellow everywhere. */
+.radix-themes { --focus-8: #6b7280; --focus-a8: rgba(17, 17, 17, 0.35); }
+.radix-themes :is(input, textarea, select):focus-visible { outline-color: #6b7280; }
