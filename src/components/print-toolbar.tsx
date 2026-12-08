@@ -16,10 +16,11 @@ export function PrintToolbar() {
     setBusy(true); setError("");
     try {
       const name = pathname.split("/").filter(Boolean).slice(1).join("-") || "document";
-      await exportDocumentPdf(pathname, `${name}.pdf`);
+      await exportDocumentPdf(`${name}.pdf`);
     } catch (e) {
       if (e instanceof Error && /cancel/i.test(e.message)) return;
-      setError("สร้างไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง");
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(/not implemented|plugin/i.test(msg) ? "ต้องอัปเดตแอปเป็นเวอร์ชันล่าสุดก่อน" : `สร้างไฟล์ไม่สำเร็จ: ${msg.slice(0, 60)}`);
     } finally { setBusy(false); }
   }
   // window.print() does nothing inside the iOS/Android app shell, so there we show how to keep the document instead.

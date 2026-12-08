@@ -41,24 +41,11 @@
 .slip-split table { margin: 0; }
 .slip-net { margin-top: -1px; }
 
-/* Phones: show the document at a readable size (real text, not a shrunken A4 page) and stack its columns. */
+/* Phones: keep the real A4 sheet, fitted to the screen width (scrollable down, pinch to zoom). */
 @media screen and (max-width: 600px) {
-  .print-view { padding-bottom: 0; background: #f6f6f4; }
   .print-only-desktop { display: none; }
-  .print-preview { padding: 12px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); }
-  .print-view .print-sheet { max-width: none; aspect-ratio: auto; overflow: visible; container-type: normal; border-radius: 16px; }
-  .print-view .print-sheet > .a4 { position: static; inset: auto; width: auto; min-height: 0; transform: none; padding: 20px 16px; font-size: 15px; border-radius: 16px; }
-  .slip-split { grid-template-columns: 1fr; margin-bottom: 0; }
-  .slip-split table + table { margin-top: 12px; }
-  .slip-net { margin-top: 12px; }
-  .slip-info td { display: block; border-bottom: 0; padding: 4px 10px; }
-  .slip-info tr:last-child td:last-child { border-bottom: 1px solid #bbb; }
-  .slip-info td + td { border-top: 0; }
-  .a4 td, .a4 th { padding: 8px 10px; }
-  .slip-sign { margin-top: 32px !important; }
-  .a4.certificate-document { line-height: 1.9; }
-  .certificate-document p { text-indent: 28px; }
-  .certificate-signature { margin-top: 40px; }
+  .print-preview { padding: 8px; }
+  .print-view .print-sheet { max-width: 210mm; }
 }
 
 @media screen {
