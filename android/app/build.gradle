@@ -8,7 +8,7 @@ android {
     namespace = "com.tyrespace.hr"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tyrespace.hr"
+        applicationId "tyrespace.hr"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
