@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { managerAudit } from "@/lib/audit";
 import { requireManager } from "@/lib/current-manager";
 import { collections, type LeaveType } from "@/lib/mongodb";
+import { sendPush } from "@/lib/push";
 
 const LEAVE_LABEL: Record<LeaveType, string> = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" };
 const DEFAULT_QUOTA: Record<LeaveType, number> = { annual: 6, sick: 30, personal: 3, other: 0 };
@@ -32,6 +33,7 @@ export async function decideLeave(id: string, decision: Decision, note: string):
   }
   const result = await leaves.updateOne({ _id: id, status: "pending" }, { $set: { status: decision, decidedBy: me.id, decidedAt: new Date().toISOString(), decisionNote: note.trim().slice(0, 300) } });
   if (result.matchedCount === 0) return "ใบลานี้ถูกดำเนินการไปแล้วหรือไม่พบข้อมูล";
+  await sendPush([leave.employee], decision === "approved" ? "ใบลาได้รับอนุมัติ" : "ใบลาไม่ได้รับอนุมัติ", note.trim().slice(0, 100) || "ดูรายละเอียดในแอป");
   await managerAudit(me, "leave.decide", id, `${decision}${note.trim() ? " · " + note.trim().slice(0, 100) : ""} · แอปมือถือ`);
   refresh();
   return "";
@@ -49,6 +51,7 @@ export async function decideRequest(id: string, decision: Decision, note: string
     const at = (t: string) => new Date(`${found.fixDate}T${t}:00+07:00`).toISOString();
     await punches.updateOne({ employee: found.employee, date: found.fixDate }, { $set: { checkIn: at(found.fixIn), checkOut: found.fixOut ? at(found.fixOut) : null } }, { upsert: true });
   }
+  await sendPush([found.employee], `${decision === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}: คำขอของคุณ`, note.trim().slice(0, 100) || "ดูรายละเอียดในแอป");
   await managerAudit(me, "request.decide", id, `${decision}${note.trim() ? " · " + note.trim().slice(0, 100) : ""} · แอปมือถือ`);
   refresh();
   return "";
@@ -78,6 +81,7 @@ export async function postAnnouncement(title: string, body: string): Promise<str
   if (!b) return "กรุณาระบุรายละเอียด";
   const { announcements } = await collections();
   await announcements.insertOne({ _id: `a${Date.now().toString(36)}${randomBytes(3).toString("hex")}`, title: t, body: b, createdBy: me.id, createdAt: new Date().toISOString() });
+  await sendPush("all", `ข่าวสาร: ${t}`, b.slice(0, 120));
   await managerAudit(me, "announcement.create", t, "แอปมือถือ");
   refresh();
   return "";
