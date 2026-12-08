@@ -5,6 +5,9 @@ import { collections } from "@/lib/mongodb";
 
 const KINDS = ["work", "salary"] as const;
 
+// Per-employee page (reads the session): let it render on request instead of being prerendered.
+export const instant = false;
+
 export default async function CertificatePage({ params }: PageProps<"/print/certificate/[kind]">) {
   const { kind } = await params;
   if (!KINDS.includes(kind as (typeof KINDS)[number])) notFound();
