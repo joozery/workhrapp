@@ -14,7 +14,7 @@ type TodayAttendanceCardProps = {
 export function TodayAttendanceCard({ shift }: TodayAttendanceCardProps) {
   const { activity } = useEmployeeActivity();
   const attendance = activity?.punches.find(punch => punch.date === activity.today);
-  const status = attendance?.checkOut ? "ออกงานแล้ว" : attendance?.checkIn ? "เข้างานแล้ว" : "ยังไม่ลงเวลา";
+  const status = attendance?.checkOut ? "ออกงานแล้ว" : attendance?.checkIn ? "เข้างานแล้ว" : "ยังไม่สแกน";
   return (
     <section className="employee-attendance" aria-labelledby="today-attendance">
       <div className="employee-attendance-top">
@@ -35,7 +35,7 @@ export function TodayAttendanceCard({ shift }: TodayAttendanceCardProps) {
         </div>
       </dl>
       <Link className="employee-attendance-link" href="/attendance">
-        ลงเวลา / ดูประวัติ <ArrowRight size={18} aria-hidden="true" />
+        ดูประวัติเวลาเข้างาน <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </section>
   );

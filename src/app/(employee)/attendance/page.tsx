@@ -1,10 +1,10 @@
 import { Box, Card, Flex, Text } from "@radix-ui/themes";
-import { AttendanceActions } from "@/components/employee-attendance/attendance-actions";
+import { AttendanceToday } from "@/components/employee-attendance/attendance-today";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { summarize } from "@/lib/attendance";
 import { requireEmployee } from "@/lib/current-employee";
-import { attendanceFor, currentMonth } from "@/lib/employee-data";
+import { attendanceFor, currentMonth, shiftFor } from "@/lib/employee-data";
 import { thaiMonth, thaiShortDate } from "@/lib/format";
 
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
@@ -15,13 +15,14 @@ export default async function AttendancePage() {
   const month = currentMonth();
   const records = await attendanceFor(employee, month);
   const s = summarize(records);
+  const shift = await shiftFor(employee);
   const days = records.toReversed();
   return (
     <>
-      <PageHeader title="เข้างาน" />
+      <PageHeader title="เวลาเข้างาน" />
       <Box px="4">
         <Flex direction="column" gap="4" mb="4">
-          <AttendanceActions />
+          <AttendanceToday shift={shift} />
         </Flex>
         <Text as="p" size="3" weight="bold" mb="1">ประวัติ {thaiMonth(month)}</Text>
         <Text as="p" size="2" color="gray" mb="3">

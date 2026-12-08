@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home, Fingerprint, ClipboardList, FileText, User, Bell, Store, Users,
+  Home, CalendarClock, ClipboardList, FileText, User, Bell, Store, Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -18,7 +18,7 @@ const TABS: Record<"employee" | "owner", readonly NavTab[]> = {
   employee: [
     { href: "/home", label: "หน้าหลัก", icon: Home },
     { href: "/requests", label: "ลา/เบิก", icon: ClipboardList },
-    { href: "/attendance", label: "เข้างาน", icon: Fingerprint, primary: true },
+    { href: "/attendance", label: "เวลางาน", icon: CalendarClock, primary: true },
     { href: "/documents", label: "เอกสาร", icon: FileText },
     { href: "/profile", label: "ข้อมูลฉัน", icon: User },
   ],

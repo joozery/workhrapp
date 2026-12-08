@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { CalendarDays, ClipboardList, FileText, Fingerprint, ListChecks } from "lucide-react";
+import { CalendarDays, ClipboardList, FileText, CalendarClock, ListChecks } from "lucide-react";
 
 const shortcuts = [
-  { href: "/attendance", label: "เวลาเข้างาน", icon: Fingerprint, color: "purple" },
+  { href: "/attendance", label: "เวลาเข้างาน", icon: CalendarClock, color: "purple" },
   { href: "/requests", label: "ลา / เบิก", icon: ClipboardList, color: "orange" },
   { href: "/documents", label: "เอกสาร", icon: FileText, color: "green" },
   { href: "/tasks", label: "งานของฉัน", icon: ListChecks, color: "blue" },
