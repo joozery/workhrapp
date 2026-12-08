@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (!me) return fail("unauthorized", 401);
   const { requests } = await collections();
   const rows = await requests.find({ employee: me._id }).sort({ createdAt: -1 }).limit(50).toArray();
-  return ok({ requests: rows.map(r => ({ id: r._id, kind: r.kind, status: r.status, createdAt: r.createdAt, amount: r.amount, note: r.note, certKind: r.certKind, purpose: r.purpose, month: r.month, fixDate: r.fixDate })) });
+  return ok({ requests: rows.map(r => ({ id: r._id, kind: r.kind, status: r.status, createdAt: r.createdAt, amount: r.amount, note: r.note, certKind: r.certKind, purpose: r.purpose, month: r.month, fixDate: r.fixDate, fixIn: r.fixIn, fixOut: r.fixOut, decisionNote: (r as { decisionNote?: string }).decisionNote })) });
 }
 
 /** Body: { kind: "advance"|"certificate"|"slip"|"punch", ...fields } */
