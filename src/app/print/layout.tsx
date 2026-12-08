@@ -1,3 +1,4 @@
+import { PrintSheet } from "@/components/print-sheet";
 import { PrintToolbar } from "@/components/print-toolbar";
 import "./print.css";
 
@@ -6,7 +7,7 @@ export default function PrintLayout({ children }: LayoutProps<"/print">) {
     <div className="print-view">
       <PrintToolbar />
       <main className="print-preview">
-        <div className="print-sheet">{children}</div>
+        <PrintSheet>{children}</PrintSheet>
       </main>
     </div>
   );

@@ -50,31 +50,27 @@
 
 @media screen {
   .print-sheet {
+    position: relative;
     max-width: 210mm;
     margin-inline: auto;
     background: white;
     box-shadow: 0 2px 14px #0000001f;
+    overflow: hidden;
+    /* --fit / --sheet-h are set by PrintSheet (JS): WebKit does not reliably evaluate CSS-only scaling here. */
+    height: var(--sheet-h, auto);
+    aspect-ratio: 210 / 297;
   }
+  .print-sheet[style*="--sheet-h"] { aspect-ratio: auto; }
 
-  @supports (transform: scale(tan(atan2(100cqw, 210mm)))) and (container-type: inline-size) {
-    .print-sheet {
-      /* Keep the full sheet visible below the toolbar while preserving A4 proportions. */
-      position: relative;
-      max-width: min(210mm, calc((100dvh - 87px - env(safe-area-inset-top)) * 210 / 297));
-      aspect-ratio: 210 / 297;
-      container-type: inline-size;
-      overflow: clip;
-    }
-
-    .print-sheet > .a4 {
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 210mm;
-      min-height: 297mm;
-      margin: 0;
-      transform: scale(tan(atan2(100cqw, 210mm)));
-      transform-origin: top left;
-    }
+  .print-sheet > .a4 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    min-height: 297mm;
+    max-width: none;
+    margin: 0;
+    transform: scale(var(--fit, 1));
+    transform-origin: top left;
   }
 }
 
