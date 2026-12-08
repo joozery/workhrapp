@@ -88,7 +88,9 @@ export function DocumentsClient({ months, requestable, requests }: { months: str
                       <Text as="p" size="1" color="gray">ขอเมื่อ {thaiDate(r.createdAt)}{r.type === "certificate" && r.purpose && ` · ${r.purpose}`}</Text>
                       {r.note && <Text as="p" size="1" color="gray">หมายเหตุ: {r.note}</Text>}
                     </Box>
-                    {r.status === "approved" && href ? (
+                    {r.status === "approved" && href && r.type === "slip" && !months.includes(r.month) ? (
+                      <Text size="1" color="gray" align="right">อนุมัติแล้ว<br />รอปิดงวดเงินเดือน</Text>
+                    ) : r.status === "approved" && href ? (
                       <Button size="1" asChild><Link href={href}>เปิด</Link></Button>
                     ) : (
                       <RequestBadge status={r.status} />
