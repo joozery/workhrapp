@@ -1,0 +1,42 @@
+.manager-app .m-role { max-width: 52%; overflow: hidden; padding: 6px 12px; border: 1px solid #ffffff2e; border-radius: 999px; background: #ffffff1a; color: #fff; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.m-page { display: grid; gap: 14px; padding: 16px 16px 8px; }
+.m-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.m-sub { margin: 2px 0 0; color: #6b6b66; font-size: 13px; }
+.m-section { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 0 -4px; font-weight: 700; font-size: 15px; }
+.m-section a { font-size: 13px; font-weight: 600; color: #7a5b00; }
+.m-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.m-tile { display: grid; gap: 2px; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #0000000d; border: 1px solid #ecece8; color: inherit; text-decoration: none; }
+.m-tile span { color: #6b6b66; font-size: 12px; }
+.m-tile strong { font-size: 26px; line-height: 1.1; font-weight: 800; }
+.m-tile small { color: #8a8a84; font-size: 11px; }
+.m-tile[data-tone="warn"] strong { color: #a16207; }
+.m-tile[data-tone="bad"] strong { color: #b42318; }
+.m-tile[data-tone="good"] strong { color: #15803d; }
+.m-card { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #fff; border: 1px solid #ecece8; }
+.m-list { display: grid; gap: 8px; }
+.m-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #ecece8; color: inherit; text-decoration: none; }
+.m-row:active { background: #f6f6f4; }
+.m-grow { flex: 1; min-width: 0; }
+.m-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-meta { color: #6b6b66; font-size: 12px; margin-top: 1px; }
+.m-avatar { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #fff3b0; color: #7a5b00; font-weight: 800; }
+.m-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.m-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.m-chip { flex-shrink: 0; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #e2e2dc; color: #41434a; font-size: 13px; font-weight: 600; text-decoration: none; }
+.m-chip[aria-current="true"] { background: #111; border-color: #111; color: #ffdb00; }
+.m-chip em { margin-left: 6px; font-style: normal; opacity: 0.7; }
+.m-datebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.m-datebar a, .m-datebar label { display: grid; place-items: center; height: 40px; min-width: 40px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid #e2e2dc; color: #111; font-weight: 700; font-size: 14px; text-decoration: none; }
+.m-datebar input { border: 0; background: transparent; font: inherit; font-weight: 700; text-align: center; }
+.m-search { width: 100%; height: 44px; padding: 0 14px; border: 1px solid #e2e2dc; border-radius: 12px; background: #fff; font: inherit; }
+.m-empty { padding: 28px 12px; text-align: center; color: #8a8a84; font-size: 14px; }
+.m-kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; }
+.m-kv dt { color: #6b6b66; }
+.m-kv dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.m-actions { display: flex; gap: 8px; }
+.m-actions > * { flex: 1; }
+.m-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #fff7cc, #fff); border: 1px solid #f0e6a8; }
+.m-hero .m-avatar { width: 64px; height: 64px; font-size: 24px; }
+.m-menu a, .m-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-bottom: 1px solid #f0f0ec; background: transparent; color: #111; font: inherit; font-weight: 600; text-align: left; text-decoration: none; }
+.m-menu > :last-child { border-bottom: 0; }
+.m-menu svg { color: #6b6b66; }

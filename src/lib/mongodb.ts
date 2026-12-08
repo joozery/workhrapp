@@ -47,6 +47,8 @@ export type PayrollRunDoc = {
   _id: string; closedAt: string; closedBy: string;
   payslips: { employee: string; code: string; name: string; branch: string; absentDays: number; slip: PayslipData }[];
 };
+/** HR / executive accounts of the dashboard (collection `dashboardUsers`); they can also sign in to the app. */
+export type DashboardUserDoc = { _id: string; name: string; role: "hr" | "executive"; passwordHash: string };
 export type LoginAttemptDoc = { _id: string; count: number; lockedUntil?: Date; expiresAt: Date };
 
 // Reuse one client per server instance (and across dev hot reloads).
@@ -95,6 +97,7 @@ export async function collections() {
     dailyReports: db.collection<DailyReportDoc>("dailyReports"),
     runs: db.collection<PayrollRunDoc>("payrollRuns"),
     attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
+    users: db.collection<DashboardUserDoc>("dashboardUsers"),
   };
 }
 

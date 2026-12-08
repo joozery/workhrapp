@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone } from "lucide-react";
+import { LogoutManager } from "@/components/logout-manager";
+import { requireManager } from "@/lib/current-manager";
+
+export const metadata = { title: "เพิ่มเติม | Work HR" };
+export const instant = false;
+
+const ITEMS = [
+  { href: "/m/payroll", label: "เงินเดือน", icon: Banknote },
+  { href: "/m/tasks", label: "งานที่มอบหมาย", icon: ClipboardList },
+  { href: "/m/announcements", label: "ข่าวสาร", icon: Megaphone },
+  { href: "/m/holidays", label: "วันหยุดบริษัท", icon: CalendarHeart },
+];
+
+export default async function More() {
+  const me = await requireManager();
+  return (
+    <main className="m-page">
+      <div><h1 className="m-title">เพิ่มเติม</h1><p className="m-sub">{me.name} · {me.role === "executive" ? "ผู้บริหาร" : "HR"}</p></div>
+      <div className="m-card m-menu" style={{ padding: 0 }}>
+        {ITEMS.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href}><Icon size={20} aria-hidden="true" /><span style={{ flex: 1 }}>{label}</span><ChevronRight size={18} aria-hidden="true" /></Link>
+        ))}
+      </div>
+      <p className="m-meta">รายงาน Excel การตั้งค่า เอกสาร และประวัติการใช้งาน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
+      <div className="m-card m-menu" style={{ padding: 0 }}><LogoutManager /></div>
+    </main>
+  );
+}

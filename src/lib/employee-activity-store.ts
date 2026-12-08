@@ -12,7 +12,7 @@ export function sessionHash(token: string) {
 }
 
 /** HMAC key for session cookies. Set WORK_HR_SESSION_SECRET in production (e.g. Vercel env vars). */
-function sessionSecret() {
+export function sessionSecret() {
   const secret = process.env.WORK_HR_SESSION_SECRET;
   if (secret && secret.length >= 32) return secret;
   return process.env.NODE_ENV === "production" ? undefined : "work-hr-dev-only-session-secret-change-me";

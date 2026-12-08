@@ -6,7 +6,7 @@ import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from "@capacitor/status-bar";
 
 // Employee screens have the black header; login is light.
-const DARK_HEADER_ROUTES = ["/home", "/attendance", "/requests", "/documents", "/notifications", "/profile"];
+const DARK_HEADER_ROUTES = ["/home", "/attendance", "/requests", "/documents", "/notifications", "/profile", "/m"];
 
 /** In the iOS/Android app, keep status bar text readable for each screen. No-op on the web. */
 export function NativeStatusBar() {

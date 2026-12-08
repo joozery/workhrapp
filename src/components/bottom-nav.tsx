@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home, CalendarClock, ClipboardList, FileText, User,
+  Home, CalendarClock, ClipboardList, FileText, User, LayoutDashboard, CheckCheck, Users, Menu,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -22,6 +22,13 @@ const TABS = {
     { href: "/documents", label: "เอกสาร", icon: FileText },
     { href: "/profile", label: "ข้อมูลฉัน", icon: User },
   ],
+  manager: [
+    { href: "/m", label: "ภาพรวม", icon: LayoutDashboard },
+    { href: "/m/attendance", label: "ลงเวลา", icon: CalendarClock },
+    { href: "/m/approvals", label: "อนุมัติ", icon: CheckCheck, primary: true },
+    { href: "/m/employees", label: "พนักงาน", icon: Users },
+    { href: "/m/more", label: "เพิ่มเติม", icon: Menu },
+  ],
 } as const satisfies Record<string, readonly NavTab[]>;
 
 export function BottomNav({ app }: { app: keyof typeof TABS }) {
@@ -31,7 +38,7 @@ export function BottomNav({ app }: { app: keyof typeof TABS }) {
   return (
     <nav
       className="app-nav no-print"
-      data-app={app}
+      data-app="employee"
       aria-label="เมนูหลัก"
       style={{ borderColor: "var(--gray-5)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
