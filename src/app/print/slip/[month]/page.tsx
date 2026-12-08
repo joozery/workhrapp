@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { LoadingScreen } from "@/components/loading-screen";
 import { SlipDocument } from "@/components/slip-document";
+import { getDocSettings } from "@/lib/doc-settings-db";
 import { requireEmployee } from "@/lib/current-employee";
 import { visibleSlips } from "@/lib/employee-data";
 
@@ -26,5 +27,5 @@ async function SlipContent({ params }: Pick<PageProps<"/print/slip/[month]">, "p
       </div>
     );
   }
-  return <SlipDocument employee={me} month={month} slip={slip.slip} />;
+  return <SlipDocument employee={me} month={month} slip={slip.slip} docs={await getDocSettings()} />;
 }

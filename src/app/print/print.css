@@ -79,3 +79,7 @@
   .print-toolbar { display: none; }
   .print-preview { padding: 0; overflow: visible; }
 }
+
+.doc-logo { display: block; margin: 0 auto 10px; max-height: 70px; max-width: 220px; object-fit: contain; }
+.doc-signature { display: block; margin: 0 auto -18px; max-height: 70px; max-width: 200px; object-fit: contain; }
+.doc-signature-slip { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin: 0 0 -26px; }

@@ -1,46 +1,55 @@
-import { company } from "@/lib/mock";
 import type { CurrentEmployee } from "@/lib/current-employee";
 import { maskIdCard, todayBangkok } from "@/lib/attendance";
+import type { DocSettings } from "@/lib/doc-settings";
+import { fillTemplate } from "@/lib/doc-template";
 import { baht, bahtText, thaiDate } from "@/lib/format";
 import { tenure, tenureText } from "@/lib/payroll";
 
-type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary" };
+type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary"; docs: DocSettings };
 
-export function CertificateDocument({ employee: e, idCard, workedDays, since, kind }: Props) {
+export function CertificateDocument({ employee: e, idCard, workedDays, since, kind, docs }: Props) {
   const today = todayBangkok();
   const t = tenure(e.startDate, today);
   const income = e.salary + e.positionAllowance;
+  const { company, signer } = docs;
+  const text = docs.certificate[kind];
+  const paragraphs = fillTemplate(text.body, {
+    name: `${e.prefix}${e.firstName} ${e.lastName}`,
+    idCard: maskIdCard(idCard),
+    company: company.name,
+    position: e.position,
+    branch: e.branch?.name ?? "",
+    startDate: thaiDate(e.startDate),
+    tenure: tenureText(t),
+    since: thaiDate(since < e.startDate ? e.startDate : since),
+    workedDays: String(workedDays),
+    salary: baht(e.salary),
+    allowanceText: e.positionAllowance > 0 ? ` และค่าตำแหน่งเดือนละ ${baht(e.positionAllowance)} บาท` : "",
+    income: baht(income),
+    incomeText: bahtText(income),
+    today: thaiDate(today),
+  });
 
   return (
     <article className="a4 certificate-document" aria-labelledby="certificate-title">
       <header className="certificate-issuer">
+        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/logo" alt="" className="doc-logo" />}
         <div className="certificate-company">{company.name}</div>
         <div className="certificate-address">{company.address}</div>
+        {(company.taxId || company.phone) && (
+          <div className="certificate-address">{[company.taxId && `เลขประจำตัวผู้เสียภาษี ${company.taxId}`, company.phone && `โทร ${company.phone}`].filter(Boolean).join(" · ")}</div>
+        )}
       </header>
       <div className="certificate-date">วันที่ {thaiDate(today)}</div>
-      <h1 id="certificate-title" className="certificate-title">
-        {kind === "salary" ? "หนังสือรับรองเงินเดือน" : "หนังสือรับรองการทำงาน"}
-      </h1>
+      <h1 id="certificate-title" className="certificate-title">{text.title}</h1>
 
-      <p>
-        หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <b>{e.prefix}{e.firstName} {e.lastName}</b> เลขประจำตัวประชาชน {maskIdCard(idCard)} เป็นพนักงานของ{company.name}
-        {" "}ตำแหน่ง <b>{e.position}</b> สังกัด{e.branch?.name} ตั้งแต่วันที่ {thaiDate(e.startDate)} จนถึงปัจจุบัน
-        รวมอายุงาน <b>{tenureText(t)}</b>
-        {" "}โดยตั้งแต่วันที่ {thaiDate(since < e.startDate ? e.startDate : since)} ถึงปัจจุบัน ได้มาปฏิบัติงานจริงรวม {workedDays} วัน
-      </p>
-
-      {kind === "salary" && (
-        <p>
-          ปัจจุบันได้รับเงินเดือนเดือนละ {baht(e.salary)} บาท
-          {e.positionAllowance > 0 && <> และค่าตำแหน่งเดือนละ {baht(e.positionAllowance)} บาท</>}
-          {" "}รวมรายได้ประจำเดือนละ <b>{baht(income)} บาท ({bahtText(income)})</b> ไม่รวมค่าคอมมิชชั่นซึ่งผันแปรตามยอดขาย
-        </p>
-      )}
-
-      <p>ให้ไว้ ณ วันที่ {thaiDate(today)} เพื่อใช้เป็นหลักฐานประกอบตามความประสงค์ของพนักงาน</p>
+      {paragraphs.map((segs, i) => (
+        <p key={i}>{segs.map((s, j) => (s.bold ? <b key={j}>{s.text}</b> : s.text))}</p>
+      ))}
 
       <div className="certificate-signature">
-        ........................................<br />({company.signerName})<br />{company.signerTitle}
+        {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/signature" alt="" className="doc-signature" />}
+        ........................................<br />({signer.name})<br />{signer.title}
       </div>
     </article>
   );

@@ -44,6 +44,12 @@ export async function uploadFile(folder: string, file: File): Promise<StoredFile
   return { key, name: file.name.slice(0, 120), type: file.type, size: file.size };
 }
 
+/** Raw bytes of an object, for serving small images (letterhead, signature) from our own origin. */
+export async function readFile(key: string): Promise<{ body: Uint8Array; type: string }> {
+  const out = await s3().send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }));
+  return { body: await out.Body!.transformToByteArray(), type: out.ContentType ?? "application/octet-stream" };
+}
+
 /** Remove an object (e.g. a document HR deleted). */
 export const deleteFile = (key: string) => s3().send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }));
 

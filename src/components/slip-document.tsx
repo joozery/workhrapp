@@ -1,15 +1,18 @@
-import { company } from "@/lib/mock";
+import type { DocSettings } from "@/lib/doc-settings";
 import type { CurrentEmployee } from "@/lib/current-employee";
 import { baht, bahtText, thaiDate, thaiMonth } from "@/lib/format";
 import type { PayslipData } from "@/lib/mongodb";
 
-export function SlipDocument({ employee: e, month, slip }: { employee: CurrentEmployee; month: string; slip: PayslipData }) {
-    return (
+export function SlipDocument({ employee: e, month, slip, docs }: { employee: CurrentEmployee; month: string; slip: PayslipData; docs: DocSettings }) {
+  const { company, signer } = docs;
+  return (
     <div className="a4">
       <div style={{ textAlign: "center", marginBottom: 24 }}>
+        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/logo" alt="" className="doc-logo" />}
         <div style={{ fontSize: 26, fontWeight: 700 }}>{company.name}</div>
         <div style={{ fontSize: 14 }}>{company.address}</div>
-        <div style={{ fontSize: 21, fontWeight: 700, marginTop: 18 }}>ใบแจ้งเงินเดือน (Pay Slip)</div>
+        {(company.taxId || company.phone) && <div style={{ fontSize: 13 }}>{[company.taxId && `เลขประจำตัวผู้เสียภาษี ${company.taxId}`, company.phone && `โทร ${company.phone}`].filter(Boolean).join(" · ")}</div>}
+        <div style={{ fontSize: 21, fontWeight: 700, marginTop: 18 }}>{docs.slip.title}</div>
         <div>ประจำเดือน {thaiMonth(month)}</div>
       </div>
 
@@ -49,10 +52,13 @@ export function SlipDocument({ employee: e, month, slip }: { employee: CurrentEm
       </table>
 
       <div className="slip-sign" style={{ marginTop: 90, display: "flex", justifyContent: "space-between", fontSize: 16 }}>
-        <div style={{ textAlign: "center" }}>........................................<br />ผู้รับเงิน</div>
-        <div style={{ textAlign: "center" }}>........................................<br />ผู้จ่ายเงิน</div>
+        <div style={{ textAlign: "center" }}>........................................<br />{docs.slip.receiverLabel}</div>
+        <div style={{ textAlign: "center", position: "relative" }}>
+          {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/signature" alt="" className="doc-signature doc-signature-slip" />}
+          ........................................<br />{docs.slip.payerLabel}
+        </div>
       </div>
-      <div style={{ marginTop: 40, fontSize: 13, color: "#666" }}>เอกสารนี้ออกโดยระบบ Work HR</div>
+      <div style={{ marginTop: 40, fontSize: 13, color: "#666" }}>{docs.slip.footer}</div>
     </div>
   );
 }
