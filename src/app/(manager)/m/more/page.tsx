@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, ScrollText, Settings } from "lucide-react";
+import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, ScrollText, Settings, FileSpreadsheet } from "lucide-react";
 import { LogoutManager } from "@/components/logout-manager";
 import { requireManager } from "@/lib/current-manager";
 
@@ -9,6 +9,7 @@ export const instant = false;
 const ITEMS = [
   { href: "/m/payroll", label: "เงินเดือน", icon: Banknote },
   { href: "/m/tasks", label: "งานที่มอบหมาย", icon: ClipboardList },
+  { href: "/m/reports", label: "รายงาน Excel", icon: FileSpreadsheet },
   { href: "/m/announcements", label: "ข่าวสาร", icon: Megaphone },
   { href: "/m/holidays", label: "วันหยุดบริษัท", icon: CalendarHeart },
   { href: "/m/settings", label: "ตั้งค่า (เวลาทำงาน / สิทธิ์วันลา)", icon: Settings },
@@ -24,7 +25,7 @@ export default async function More() {
           <Link key={href} href={href}><Icon size={20} aria-hidden="true" /><span style={{ flex: 1 }}>{label}</span><ChevronRight size={18} aria-hidden="true" /></Link>
         ))}
       </div>
-      <p className="m-meta">รายงาน Excel การตั้งค่า เอกสาร/หัวกระดาษ การปิดงวดเงินเดือน และการมอบหมายงาน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
+      <p className="m-meta">เอกสาร/หัวกระดาษ การปิดงวดเงินเดือน และปรับปรุงรายการเงินเดือน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
       <div className="m-card m-menu" style={{ padding: 0 }}><LogoutManager /></div>
     </main>
   );

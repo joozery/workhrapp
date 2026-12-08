@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@radix-ui/themes";
 import { DecisionButtons } from "@/components/decision-buttons";
+import { ProofUpload } from "@/components/proof-upload";
 import { RequestBadge } from "@/components/status-badge";
 import { requireManager } from "@/lib/current-manager";
 import { baht, thaiDate, thaiMonth } from "@/lib/format";
@@ -73,6 +74,7 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
             {r.kind === "punch" && <div>{r.fixDate ? thaiDate(r.fixDate) : ""} · เข้า {r.fixIn}{r.fixOut ? ` ออก ${r.fixOut}` : ""}</div>}
             {(r.note || r.purpose) && <div className="m-meta">{r.note || r.purpose}</div>}
             {r.decisionNote && <div className="m-meta">หมายเหตุ: {r.decisionNote}</div>}
+            {r.kind === "advance" && r.status === "approved" && <ProofUpload id={r._id} has={Boolean(r.proof)} />}
             {r.status === "pending" && <DecisionButtons id={r._id} decide={decideRequest} approveTitle={`อนุมัติ${KIND[r.kind]}?`} approveHint={r.kind === "advance" ? "ยอดจะถูกหักจากเงินเดือนงวดนี้ แนบสลิปโอนได้ที่ HR Dashboard" : undefined} />}
           </div>
         ))}

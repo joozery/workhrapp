@@ -3,6 +3,7 @@ import { Field, MForm } from "@/components/m-form";
 import { requireManager } from "@/lib/current-manager";
 import { collections } from "@/lib/mongodb";
 import { saveLeaveQuota, saveWorkSettings } from "../manage-actions";
+import { savePermissions } from "../admin-actions";
 
 export const metadata = { title: "ตั้งค่า | Work HR" };
 export const instant = false;
@@ -11,9 +12,9 @@ const QUOTA = { annual: 6, sick: 30, personal: 3, other: 0 } as const;
 const LABEL = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" } as const;
 
 export default async function Settings() {
-  await requireManager();
+  const me = await requireManager();
   const { settings } = await collections();
-  const [work, quota] = await Promise.all([settings.findOne({ _id: "work" }), settings.findOne({ _id: "leaveQuota" })]);
+  const [work, quota, perm] = await Promise.all([settings.findOne({ _id: "work" }), settings.findOne({ _id: "leaveQuota" }), settings.findOne({ _id: "permissions" })]);
   const q = (k: keyof typeof QUOTA) => (typeof quota?.[k] === "number" ? (quota[k] as number) : QUOTA[k]);
   return (
     <main className="m-page">
@@ -35,7 +36,19 @@ export default async function Settings() {
           <div className="m-row2">{(Object.keys(QUOTA) as (keyof typeof QUOTA)[]).map((k) => <Field key={k} label={LABEL[k]}><input type="number" name={k} min={0} max={365} defaultValue={q(k)} required /></Field>)}</div>
         </MForm>
       </div>
-      <p className="m-meta">สาขา ผู้ใช้ สิทธิ์การมองเห็นเงินเดือน เอกสาร/หัวกระดาษ และ AI ตั้งค่าที่ HR Dashboard</p>
+      <div className="m-card m-menu" style={{ padding: 0 }}>
+        <Link href="/m/settings/branches">สาขาและอัตราค่าคอมมิชชัน</Link>
+        {me.role === "executive" && <Link href="/m/settings/users">ผู้ใช้ Dashboard</Link>}
+      </div>
+      {me.role === "executive" && (
+        <div className="m-card">
+          <strong>สิทธิ์การมองเห็นเงินเดือน</strong>
+          <MForm action={savePermissions} confirm={{ title: "เปลี่ยนสิทธิ์การมองเห็นเงินเดือนของ HR?", description: "มีผลทันทีกับผู้ใช้ HR ทุกคน" }}>
+            <label className="m-check"><input type="checkbox" name="hrSeesSalary" defaultChecked={(perm as { hrSeesSalary?: boolean } | null)?.hrSeesSalary !== false} />ให้ HR เห็นตัวเลขเงินเดือน</label>
+          </MForm>
+        </div>
+      )}
+      <p className="m-meta">เอกสาร/หัวกระดาษ การเชื่อมต่อ AI/Push/เครื่องสแกน ตั้งค่าที่ HR Dashboard</p>
     </main>
   );
 }
