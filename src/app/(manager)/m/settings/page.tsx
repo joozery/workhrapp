@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { Field, MForm } from "@/components/m-form";
+import { requireManager } from "@/lib/current-manager";
+import { collections } from "@/lib/mongodb";
+import { saveLeaveQuota, saveWorkSettings } from "../manage-actions";
+
+export const metadata = { title: "ตั้งค่า | Work HR" };
+export const instant = false;
+
+const QUOTA = { annual: 6, sick: 30, personal: 3, other: 0 } as const;
+const LABEL = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" } as const;
+
+export default async function Settings() {
+  await requireManager();
+  const { settings } = await collections();
+  const [work, quota] = await Promise.all([settings.findOne({ _id: "work" }), settings.findOne({ _id: "leaveQuota" })]);
+  const q = (k: keyof typeof QUOTA) => (typeof quota?.[k] === "number" ? (quota[k] as number) : QUOTA[k]);
+  return (
+    <main className="m-page">
+      <Link href="/m/more" className="m-back">‹ เพิ่มเติม</Link>
+      <h1 className="m-title">ตั้งค่า</h1>
+      <div className="m-card">
+        <strong>เวลาทำงาน</strong>
+        <MForm action={saveWorkSettings} confirm={{ title: "บันทึกการตั้งค่าเวลาทำงาน?", description: "มีผลกับพนักงานทุกคนทันที" }}>
+          <div className="m-row2">
+            <Field label="เข้างาน"><input type="time" name="shiftStart" defaultValue={typeof work?.shiftStart === "string" ? work.shiftStart : "08:30"} required /></Field>
+            <Field label="ออกงาน"><input type="time" name="shiftEnd" defaultValue={typeof work?.shiftEnd === "string" ? work.shiftEnd : "17:30"} required /></Field>
+          </div>
+          <Field label="วงเงินเบิกล่วงหน้า (% ของเงินเดือน)"><input type="number" name="advanceLimitPct" min={0} max={100} defaultValue={typeof work?.advanceLimitPct === "number" ? work.advanceLimitPct : 50} required /></Field>
+        </MForm>
+      </div>
+      <div className="m-card">
+        <strong>สิทธิ์วันลาต่อปี (0 = ไม่จำกัด)</strong>
+        <MForm action={saveLeaveQuota} confirm={{ title: "บันทึกสิทธิ์วันลา?", description: "ใช้ตรวจใบลาที่บันทึกหรืออนุมัติต่อจากนี้" }}>
+          <div className="m-row2">{(Object.keys(QUOTA) as (keyof typeof QUOTA)[]).map((k) => <Field key={k} label={LABEL[k]}><input type="number" name={k} min={0} max={365} defaultValue={q(k)} required /></Field>)}</div>
+        </MForm>
+      </div>
+      <p className="m-meta">สาขา ผู้ใช้ สิทธิ์การมองเห็นเงินเดือน เอกสาร/หัวกระดาษ และ AI ตั้งค่าที่ HR Dashboard</p>
+    </main>
+  );
+}

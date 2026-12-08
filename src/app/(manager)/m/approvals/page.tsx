@@ -34,7 +34,7 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
 
   return (
     <main className="m-page">
-      <div><h1 className="m-title">อนุมัติ</h1><p className="m-sub">ใบลา คำขอ และงานที่ส่งตรวจ</p></div>
+      <div className="m-head"><div><h1 className="m-title">อนุมัติ</h1><p className="m-sub">ใบลา คำขอ และงานที่ส่งตรวจ</p></div><Link href="/m/approvals/new" className="m-fab-link">+ บันทึกแทน</Link></div>
       <div className="m-chips">
         <Link className="m-chip" href={href("leave", showDone)} aria-current={tab === "leave"}>ใบลา<em>{counts.leave}</em></Link>
         <Link className="m-chip" href={href("requests", showDone)} aria-current={tab === "requests"}>คำขอ<em>{counts.request}</em></Link>

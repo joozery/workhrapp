@@ -18,7 +18,7 @@ export default async function Employees({ searchParams }: { searchParams: Promis
 
   return (
     <main className="m-page">
-      <div><h1 className="m-title">พนักงาน</h1><p className="m-sub">{staff.length} คนที่ทำงานอยู่</p></div>
+      <div className="m-head"><div><h1 className="m-title">พนักงาน</h1><p className="m-sub">{staff.length} คนที่ทำงานอยู่</p></div><Link href="/m/employees/new" className="m-fab-link">+ เพิ่ม</Link></div>
       <form action="/m/employees">
         {branch && <input type="hidden" name="branch" value={branch} />}
         <input className="m-search" name="q" defaultValue={sp.q ?? ""} placeholder="ค้นหาชื่อ รหัส หรือตำแหน่ง" enterKeyHint="search" />

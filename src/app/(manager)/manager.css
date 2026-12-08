@@ -40,3 +40,21 @@
 .m-menu a, .m-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-bottom: 1px solid #f0f0ec; background: transparent; color: #111; font: inherit; font-weight: 600; text-align: left; text-decoration: none; }
 .m-menu > :last-child { border-bottom: 0; }
 .m-menu svg { color: #6b6b66; }
+.m-form { display: grid; gap: 14px; }
+.m-field { display: grid; gap: 6px; }
+.m-field > span { font-size: 13px; font-weight: 600; color: #41434a; }
+.m-field input:not([type="checkbox"]), .m-field select, .m-field textarea { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #e2e2dc; border-radius: 12px; background: #fff; font: inherit; color: #111; }
+.m-field textarea { min-height: 88px; resize: vertical; }
+.m-field input:focus, .m-field select:focus, .m-field textarea:focus { outline: 2px solid #111; outline-offset: 1px; border-color: transparent; }
+.m-check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #e2e2dc; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600; }
+.m-check input { width: 20px; height: 20px; accent-color: #111; }
+.m-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.m-back { display: inline-flex; align-items: center; gap: 4px; color: #6b6b66; font-size: 14px; font-weight: 600; text-decoration: none; }
+.m-fab-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #111; color: #ffdb00; font-size: 14px; font-weight: 700; text-decoration: none; }
+.m-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.m-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; }
+.m-bar { flex: 1; display: grid; gap: 6px; justify-items: center; height: 100%; align-content: end; }
+.m-bar i { display: block; width: 100%; min-height: 4px; border-radius: 8px 8px 4px 4px; background: linear-gradient(#22c55e, #16a34a); }
+.m-bar i[data-today="true"] { background: linear-gradient(#ffdb00, #e6c200); }
+.m-bar small { font-size: 11px; color: #6b6b66; }
+.m-bar b { font-size: 11px; }

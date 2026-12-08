@@ -21,7 +21,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   const today = todayBangkok();
   return (
     <main className="m-page">
-      <div><h1 className="m-title">งานที่มอบหมาย</h1><p className="m-sub">มอบหมายงานใหม่ได้ที่ HR Dashboard · ตรวจงานที่ส่งได้ที่แท็บอนุมัติ</p></div>
+      <div className="m-head"><div><h1 className="m-title">งานที่มอบหมาย</h1><p className="m-sub">ตรวจงานที่ส่งได้ที่แท็บอนุมัติ</p></div><Link href="/m/tasks/new" className="m-fab-link">+ มอบหมาย</Link></div>
       <div className="m-chips">
         <Link className="m-chip" href="/m/tasks" aria-current={!filter}>ทั้งหมด</Link>
         {(Object.keys(STATUS) as TaskStatus[]).map((k) => <Link key={k} className="m-chip" href={`/m/tasks?status=${k}`} aria-current={filter === k}>{STATUS[k].label}</Link>)}

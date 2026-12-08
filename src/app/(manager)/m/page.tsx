@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { requireManager } from "@/lib/current-manager";
 import { thaiDate } from "@/lib/format";
 import { collections } from "@/lib/mongodb";
-import { dayBoard, fullName, pendingCounts } from "@/lib/manager-data";
+import { addDays, dayBoard, fullName, pendingCounts } from "@/lib/manager-data";
 
 export const metadata = { title: "ภาพรวม | Work HR" };
 export const instant = false;
@@ -14,6 +14,8 @@ export default async function ManagerHome() {
   const me = await requireManager();
   const { rows, today, holiday } = await dayBoard((await import("@/lib/attendance")).todayBangkok());
   const pending = await pendingCounts();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const week = await Promise.all(days.map(async (d) => { const b = await dayBoard(d); const w = b.rows.filter((r) => r.status !== "off"); return { d, pct: w.length ? Math.round((w.filter((r) => r.checkIn).length / w.length) * 100) : 0, off: w.length === 0 }; }));
   const { announcements } = await collections();
   const news = await announcements.find({}).sort({ createdAt: -1 }).limit(2).toArray();
 
@@ -35,6 +37,19 @@ export default async function ManagerHome() {
         <Link href="/m/attendance?filter=late" className="m-tile" data-tone={late.length ? "warn" : undefined}><span>มาสาย</span><strong>{late.length}</strong><small>คนวันนี้</small></Link>
         <Link href="/m/attendance?filter=absent" className="m-tile" data-tone={missing.length ? "bad" : undefined}><span>ยังไม่สแกน</span><strong>{missing.length}</strong><small>อาจยังไม่ถึงเวลาเข้างาน</small></Link>
         <Link href="/m/attendance?filter=leave" className="m-tile"><span>ลาวันนี้</span><strong>{leave.length}</strong><small>คน</small></Link>
+      </div>
+
+      <div className="m-card">
+        <strong style={{ fontSize: 15 }}>อัตราการสแกน 7 วันล่าสุด</strong>
+        <div className="m-bars">
+          {week.map((w) => (
+            <div key={w.d} className="m-bar">
+              <b>{w.off ? "–" : `${w.pct}%`}</b>
+              <i data-today={w.d === today} style={{ height: `${Math.max(4, w.off ? 4 : w.pct * 0.6)}px` }} />
+              <small>{new Intl.DateTimeFormat("th-TH", { weekday: "short" }).format(new Date(`${w.d}T00:00:00`))}</small>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="m-section"><span>รออนุมัติ</span><Link href="/m/approvals">ดูทั้งหมด</Link></div>

@@ -36,7 +36,7 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
 
   return (
     <main className="m-page">
-      <Link href="/m/employees" className="m-meta">‹ พนักงานทั้งหมด</Link>
+      <div className="m-head"><Link href="/m/employees" className="m-back">‹ พนักงานทั้งหมด</Link><Link href={`/m/employees/${id}/edit`} className="m-fab-link">แก้ไข</Link></div>
       <div className="m-hero">
         <StaffAvatar e={e} />
         <div className="m-grow"><div className="m-name" style={{ fontSize: 18 }}>{fullName(e)}</div><div className="m-meta">{e.code} · {e.position}</div><div className="m-meta">{branch?.name}{e.active ? "" : " · ลาออกแล้ว"}</div></div>
