@@ -3,7 +3,7 @@ import { maskIdCard, todayBangkok } from "@/lib/attendance";
 import type { DocSettings } from "@/lib/doc-settings";
 import { fillTemplate } from "@/lib/doc-template";
 import { baht, bahtText, thaiDate } from "@/lib/format";
-import { tenure, tenureText } from "@/lib/payroll";
+import { tenure, tenureText } from "@/lib/tenure";
 
 type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary"; docs: DocSettings };
 

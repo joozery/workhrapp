@@ -7,7 +7,7 @@ import { maskAccount, maskIdCard, todayBangkok } from "@/lib/attendance";
 import { requireEmployee } from "@/lib/current-employee";
 import { baht, thaiDate } from "@/lib/format";
 import { collections } from "@/lib/mongodb";
-import { tenure, tenureText } from "@/lib/payroll";
+import { tenure, tenureText } from "@/lib/tenure";
 import "./profile.css";
 
 export const metadata = { title: "ข้อมูลของฉัน | Work HR" };

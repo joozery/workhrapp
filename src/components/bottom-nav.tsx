@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home, CalendarClock, ClipboardList, FileText, User, Bell, Store, Users,
+  Home, CalendarClock, ClipboardList, FileText, User,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -14,7 +14,7 @@ type NavTab = {
   primary?: boolean;
 };
 
-const TABS: Record<"employee" | "owner", readonly NavTab[]> = {
+const TABS = {
   employee: [
     { href: "/home", label: "หน้าหลัก", icon: Home },
     { href: "/requests", label: "ลา/เบิก", icon: ClipboardList },
@@ -22,16 +22,11 @@ const TABS: Record<"employee" | "owner", readonly NavTab[]> = {
     { href: "/documents", label: "เอกสาร", icon: FileText },
     { href: "/profile", label: "ข้อมูลฉัน", icon: User },
   ],
-  owner: [
-    { href: "/owner", label: "วันนี้", icon: Bell },
-    { href: "/owner/branches", label: "สาขา", icon: Store },
-    { href: "/owner/staff", label: "พนักงาน", icon: Users },
-  ],
-};
+} as const satisfies Record<string, readonly NavTab[]>;
 
 export function BottomNav({ app }: { app: keyof typeof TABS }) {
   const pathname = usePathname();
-  const tabs = TABS[app];
+  const tabs: readonly NavTab[] = TABS[app];
   const root = tabs[0].href;
   return (
     <nav
