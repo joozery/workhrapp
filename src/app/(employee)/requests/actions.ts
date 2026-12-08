@@ -106,29 +106,6 @@ export async function submitSlipRequest(input: { month: string }): Promise<FormR
   return { ok: true };
 }
 
-/** Overtime request: whole or half hours, for a day within the last 14 days up to 30 days ahead. Paid in the month of `otDate` once approved. */
-export async function submitOt(input: { date: string; hours: number; reason: string }): Promise<FormResult> {
-  const me = await requireEmployee();
-  const { date } = input;
-  const hours = Number(input.hours);
-  const note = String(input.reason ?? "").trim().slice(0, 300);
-  if (!validDate(date)) return fail("วันที่ไม่ถูกต้อง");
-  if (!Number.isFinite(hours) || hours < 0.5 || hours > 12 || (hours * 2) % 1 !== 0) return fail("จำนวนชั่วโมงต้องอยู่ระหว่าง 0.5-12 (ทีละครึ่งชั่วโมง)");
-  const today = todayBangkok();
-  if (date < addDays(today, -14)) return fail("ขอ OT ย้อนหลังได้ไม่เกิน 14 วัน");
-  if (date > addDays(today, 30)) return fail("ขอ OT ล่วงหน้าได้ไม่เกิน 30 วัน");
-  if (note.length < 2) return fail("กรุณาระบุงานที่ทำ");
-
-  const { requests } = await collections();
-  if (await requests.countDocuments({ employee: me._id, kind: "ot", otDate: date, status: { $in: ["pending", "approved"] } })) return fail("มีคำขอ OT ของวันนี้อยู่แล้ว");
-  if ((await requests.countDocuments({ employee: me._id, kind: "ot", status: "pending" })) >= MAX_PENDING) return fail("มีคำขอ OT รออนุมัติหลายรายการแล้ว กรุณารอการพิจารณา");
-
-  await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "ot", status: "pending", createdAt: new Date().toISOString(), otDate: date, otHours: hours, note });
-  revalidatePath("/requests");
-  await appAudit(me, "app.ot");
-  return { ok: true };
-}
-
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Ask HR to correct a day's punch (forgot to scan, wrong time). Within the last 30 days; HR applies it on approval. */

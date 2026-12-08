@@ -6,7 +6,7 @@ import { Badge, Box, Button, Callout, Card, Dialog, Flex, Select, Tabs, Text, Te
 import { Info, Plus } from "lucide-react";
 import { RequestBadge } from "@/components/status-badge";
 import { baht, thaiDate } from "@/lib/format";
-import { submitAdvance, submitLeave, submitOt, submitPunchFix, type FormResult } from "./actions";
+import { submitAdvance, submitLeave, submitPunchFix, type FormResult } from "./actions";
 
 type Status = "pending" | "approved" | "rejected";
 type LeaveRow = { id: string; type: string; from: string; to: string; days: number; reason: string; status: Status; note?: string };
@@ -33,9 +33,7 @@ function useSubmit(onDone: () => void) {
 type Balance = { type: string; quota: number; used: number };
 
 type FixRow = { id: string; date: string; checkIn: string; checkOut: string; reason: string; status: Status; decisionNote?: string };
-type OtRow = { id: string; date: string; hours: number; reason: string; status: Status; decisionNote?: string };
-
-export function RequestsClient({ today, salary, balances, leaves, advances, overtimes, fixes }: { today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; overtimes: OtRow[]; fixes: FixRow[] }) {
+export function RequestsClient({ today, salary, balances, leaves, advances, fixes }: { today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; fixes: FixRow[] }) {
   const [advOpen, setAdvOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [amount, setAmount] = useState("");
@@ -44,12 +42,9 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
   const [leaveFile, setLeaveFile] = useState<File | null>(null);
 
   const adv = useSubmit(() => { setAdvOpen(false); setAmount(""); setNote(""); });
-  const [otOpen, setOtOpen] = useState(false);
-  const [ot, setOt] = useState({ date: today, hours: "1", reason: "" });
   const [fixOpen, setFixOpen] = useState(false);
   const [fix, setFix] = useState({ date: today, checkIn: "08:30", checkOut: "", reason: "" });
   const fixSub = useSubmit(() => { setFixOpen(false); setFix({ date: today, checkIn: "08:30", checkOut: "", reason: "" }); });
-  const otSub = useSubmit(() => { setOtOpen(false); setOt({ date: today, hours: "1", reason: "" }); });
   const lv = useSubmit(() => { setLeaveOpen(false); setLeave({ type: "personal", startDate: today, endDate: today, reason: "" }); setLeaveFile(null); });
 
   return (
@@ -58,7 +53,6 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
         <Tabs.List>
           <Tabs.Trigger value="advance">เบิกเงินล่วงหน้า</Tabs.Trigger>
           <Tabs.Trigger value="leave">ลางาน</Tabs.Trigger>
-          <Tabs.Trigger value="ot">ขอ OT</Tabs.Trigger>
           <Tabs.Trigger value="fix">แก้เวลา</Tabs.Trigger>
         </Tabs.List>
 
@@ -93,41 +87,6 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
                     {a.hasProof && <a href={`/requests/${a.id}/proof`} target="_blank" rel="noreferrer"><Text size="1" color="blue">📎 ดูสลิปโอนเงิน</Text></a>}
                   </Box>
                   <RequestBadge status={a.status} />
-                </Flex>
-              </Card>
-            ))}
-          </Flex>
-        </Tabs.Content>
-
-        <Tabs.Content value="ot">
-          <Callout.Root my="3" size="1">
-            <Callout.Icon><Info size={16} /></Callout.Icon>
-            <Callout.Text>คำขอ OT ที่อนุมัติแล้วจะถูกคิดเป็นค่าล่วงเวลาในสลิปเงินเดือนของเดือนที่ทำ OT</Callout.Text>
-          </Callout.Root>
-          <Dialog.Root open={otOpen} onOpenChange={(o) => { setOtOpen(o); otSub.clear(); }}>
-            <Dialog.Trigger><Button className="w-full" size="3" mb="3"><Plus size={16} /> ขอทำ OT</Button></Dialog.Trigger>
-            <Dialog.Content maxWidth="420px">
-              <Dialog.Title>ขอทำงานล่วงเวลา (OT)</Dialog.Title>
-              <Flex direction="column" gap="3">
-                <TextField.Root type="date" value={ot.date} onChange={(e) => setOt({ ...ot, date: e.target.value })} />
-                <TextField.Root type="number" inputMode="decimal" min={0.5} max={12} step={0.5} placeholder="จำนวนชั่วโมง" value={ot.hours} onChange={(e) => setOt({ ...ot, hours: e.target.value })} />
-                <TextField.Root placeholder="งานที่ทำ" maxLength={300} value={ot.reason} onChange={(e) => setOt({ ...ot, reason: e.target.value })} />
-                {otSub.error && <Text size="2" color="red" role="alert">{otSub.error}</Text>}
-                <Button disabled={otSub.pending || !Number(ot.hours)} onClick={() => otSub.run(() => submitOt({ date: ot.date, hours: Number(ot.hours), reason: ot.reason }))}>{otSub.pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
-              </Flex>
-            </Dialog.Content>
-          </Dialog.Root>
-          <Flex direction="column" gap="2" pb="4">
-            {overtimes.length === 0 && <Card><Text size="2" color="gray">ยังไม่มีคำขอ OT</Text></Card>}
-            {overtimes.map((o) => (
-              <Card key={o.id}>
-                <Flex justify="between" align="center" gap="2">
-                  <Box>
-                    <Text as="p" weight="bold">{o.hours} ชั่วโมง</Text>
-                    <Text as="p" size="1" color="gray">{thaiDate(o.date)}{o.reason && ` · ${o.reason}`}</Text>
-                    {o.decisionNote && <Text as="p" size="1" color="gray">หมายเหตุ: {o.decisionNote}</Text>}
-                  </Box>
-                  <RequestBadge status={o.status} />
                 </Flex>
               </Card>
             ))}
