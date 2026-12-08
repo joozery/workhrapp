@@ -27,7 +27,7 @@ export default async function RequestsPage() {
         leaves={leaveRows.map((l) => ({ id: l._id, type: l.type, from: l.startDate, to: l.endDate, days: l.days, reason: l.reason, status: l.status, note: l.decisionNote }))}
         fixes={fixRows.map((o) => ({ id: o._id, date: o.fixDate ?? "", checkIn: o.fixIn ?? "", checkOut: o.fixOut ?? "", reason: o.note ?? "", status: o.status, decisionNote: o.decisionNote }))}
         overtimes={otRows.map((o) => ({ id: o._id, date: o.otDate ?? o.createdAt.slice(0, 10), hours: o.otHours ?? 0, reason: o.note ?? "", status: o.status, decisionNote: o.decisionNote }))}
-        advances={advanceRows.map((a) => ({ id: a._id, date: a.createdAt.slice(0, 10), amount: a.amount ?? 0, note: a.note, status: a.status, decisionNote: a.decisionNote }))}
+        advances={advanceRows.map((a) => ({ id: a._id, date: a.createdAt.slice(0, 10), amount: a.amount ?? 0, note: a.note, hasProof: Boolean(a.proof), status: a.status, decisionNote: a.decisionNote }))}
       />
     </>
   );

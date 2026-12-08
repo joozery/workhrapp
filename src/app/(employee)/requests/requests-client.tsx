@@ -10,7 +10,7 @@ import { submitAdvance, submitLeave, submitOt, submitPunchFix, type FormResult }
 
 type Status = "pending" | "approved" | "rejected";
 type LeaveRow = { id: string; type: string; from: string; to: string; days: number; reason: string; status: Status; note?: string };
-type AdvanceRow = { id: string; date: string; amount: number; note?: string; status: Status; decisionNote?: string };
+type AdvanceRow = { hasProof?: boolean; id: string; date: string; amount: number; note?: string; status: Status; decisionNote?: string };
 
 const LEAVE_LABEL: Record<string, string> = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" };
 
@@ -90,6 +90,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
                     <Text as="p" weight="bold">{baht(a.amount)} บาท</Text>
                     <Text as="p" size="1" color="gray">{thaiDate(a.date)}{a.note && ` · ${a.note}`}</Text>
                     {a.decisionNote && <Text as="p" size="1" color="gray">หมายเหตุ: {a.decisionNote}</Text>}
+                    {a.hasProof && <a href={`/requests/${a.id}/proof`} target="_blank" rel="noreferrer"><Text size="1" color="blue">📎 ดูสลิปโอนเงิน</Text></a>}
                   </Box>
                   <RequestBadge status={a.status} />
                 </Flex>
