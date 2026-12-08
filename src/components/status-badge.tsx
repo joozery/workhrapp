@@ -1,5 +1,5 @@
 import { Badge } from "@radix-ui/themes";
-import type { AttendanceStatus } from "@/lib/mock";
+import type { AttendanceStatus } from "@/lib/attendance";
 
 const MAP: Record<AttendanceStatus, { label: string; color: "green" | "amber" | "red" | "blue" | "gray" }> = {
   present: { label: "ตรงเวลา", color: "green" },

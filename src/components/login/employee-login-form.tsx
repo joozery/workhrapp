@@ -1,15 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { loginDemoEmployee } from "@/app/demo-login-action";
+import { loginEmployee } from "@/app/login-actions";
 
-type EmployeeLoginFormProps = {
-  demoCode: string;
-  demoPassword: string;
-};
-
-export function EmployeeLoginForm({ demoCode, demoPassword }: EmployeeLoginFormProps) {
-  const [error, action, pending] = useActionState(loginDemoEmployee, "");
+export function EmployeeLoginForm() {
+  const [error, action, pending] = useActionState(loginEmployee, "");
 
   return (
     <section className="login-content" aria-labelledby="login-heading">
@@ -28,11 +23,7 @@ export function EmployeeLoginForm({ demoCode, demoPassword }: EmployeeLoginFormP
         {error && <p className="login-error" role="alert">{error}</p>}
         <button type="submit" disabled={pending}>{pending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}</button>
       </form>
-
-      <details className="login-demo">
-        <summary>ดูบัญชีทดลอง</summary>
-        <p>รหัสพนักงาน <strong>{demoCode}</strong><br />รหัสผ่าน <strong>{demoPassword}</strong></p>
-      </details>
+      <p className="login-help">ลืมรหัสผ่าน? ติดต่อฝ่ายบุคคลเพื่อรีเซ็ต</p>
     </section>
   );
 }

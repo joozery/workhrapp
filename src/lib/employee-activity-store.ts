@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { thaiWorkDate } from "./format";
 import { collections, isDuplicateKey } from "./mongodb";
@@ -25,11 +26,14 @@ const sign = (payload: string, secret: string) => createHmac("sha256", secret).u
  * Stateless session: the cookie carries the employee id and expiry, signed with the secret,
  * so login works without a writable database and across serverless instances.
  */
-export function createEmployeeSession(employee: string) {
+/** Short fingerprint of the password hash: a password change or reset invalidates every existing session. */
+export const passwordTag = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
+
+export function createEmployeeSession(employee: string, passwordHash: string) {
   const secret = sessionSecret();
   if (!secret) throw new Error("WORK_HR_SESSION_SECRET is not set");
   const payload = Buffer.from(
-    JSON.stringify({ e: employee, x: Date.now() + SESSION_TTL * 1000, n: randomBytes(9).toString("base64url") }),
+    JSON.stringify({ e: employee, t: passwordTag(passwordHash), x: Date.now() + SESSION_TTL * 1000, n: randomBytes(9).toString("base64url") }),
   ).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;
 }
@@ -43,12 +47,24 @@ export function findEmployeeSession(token: string | undefined) {
   const given = Buffer.from(signature);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return undefined;
   try {
-    const { e, x } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    if (typeof e !== "string" || typeof x !== "number" || x <= Date.now()) return undefined;
-    return { id: sessionHash(token), employee: e };
+    const { e, t, x } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof e !== "string" || typeof t !== "string" || typeof x !== "number" || x <= Date.now()) return undefined;
+    return { id: sessionHash(token), employee: e, tag: t };
   } catch {
     return undefined;
   }
+}
+
+/** Signature check plus a DB check: the employee must still exist, be active and have the same password. */
+export async function verifyEmployeeSession(token: string | undefined) {
+  // Reads the clock (expiry) and the DB: keep this out of the prerendered static shell.
+  await io();
+  const session = findEmployeeSession(token);
+  if (!session) return undefined;
+  const { employees } = await collections();
+  const doc = await employees.findOne({ _id: session.employee }, { projection: { active: 1, passwordHash: 1 } });
+  if (!doc?.active || !doc.passwordHash || passwordTag(doc.passwordHash) !== session.tag) return undefined;
+  return session;
 }
 
 export async function punchesFor(employee: string): Promise<Punch[]> {

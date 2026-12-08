@@ -5,15 +5,14 @@ import {
 } from "@simplewebauthn/server";
 import { type NextRequest } from "next/server";
 import {
-  EMPLOYEE_SESSION, findEmployeeSession, punchesFor, recordPunch,
+  EMPLOYEE_SESSION, punchesFor, recordPunch, verifyEmployeeSession,
 } from "@/lib/employee-activity-store";
 import { collections, isDuplicateKey } from "@/lib/mongodb";
 import { thaiWorkDate } from "@/lib/format";
 import type { EmployeeActivity, EmployeeNotice } from "@/lib/employee-activity-types";
-import { docRequests, fullName, getEmployee } from "@/lib/mock";
 
 function webOrigin(request: NextRequest) {
-  const origin = new URL(process.env.WORK_HR_ORIGIN ?? request.url);
+  const origin = new URL(process.env.WORK_HR_ORIGIN || request.url);
   if (process.env.WORK_HR_ORIGIN && origin.protocol === "https:") return origin;
   return origin.origin === new URL(request.url).origin && origin.hostname === "localhost" ? origin : undefined;
 }
@@ -25,14 +24,27 @@ async function credentialsFor(employee: string, rp: string) {
 }
 
 async function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
-  const notices: Omit<EmployeeNotice, "read">[] = docRequests
-    .filter(request => request.employeeId === employee && request.status !== "pending")
-    .map(request => ({
-      id: request.id,
-      title: request.status === "approved" ? "คำขอเอกสารได้รับอนุมัติ" : "คำขอเอกสารไม่ได้รับอนุมัติ",
-      timestamp: request.createdAt,
-      href: "/documents",
-    }));
+  const { leaves, requests } = await collections();
+  const [decidedLeaves, decidedRequests] = await Promise.all([
+    leaves.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
+    requests.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
+  ]);
+  const REQUEST_TITLE = { advance: "คำขอเบิกเงินล่วงหน้า", slip: "คำขอสลิปย้อนหลัง", certificate: "คำขอหนังสือรับรอง", ot: "คำขอ OT" } as const;
+  const verdict = (status: string) => (status === "approved" ? "ได้รับอนุมัติ" : "ไม่ได้รับอนุมัติ");
+  const notices: Omit<EmployeeNotice, "read">[] = [
+    ...decidedLeaves.map(leave => ({
+      id: `lv-${leave._id}-${leave.status}`,
+      title: `ใบลา${verdict(leave.status)}`,
+      timestamp: leave.decidedAt ?? leave.createdAt,
+      href: "/requests",
+    })),
+    ...decidedRequests.map(request => ({
+      id: `rq-${request._id}-${request.status}`,
+      title: `${REQUEST_TITLE[request.kind]}${verdict(request.status)}`,
+      timestamp: request.decidedAt ?? request.createdAt,
+      href: request.kind === "advance" || request.kind === "ot" ? "/requests" : "/documents",
+    })),
+  ];
 
   for (const punch of punches) {
     notices.push({ id: `in-${punch.date}`, title: "บันทึกเวลาเข้างานแล้ว", timestamp: punch.checkIn, href: "/attendance" });
@@ -63,7 +75,7 @@ function error(message: string, status = 400) {
 }
 
 export async function GET(request: NextRequest) {
-  const session = findEmployeeSession(request.cookies.get(EMPLOYEE_SESSION)?.value);
+  const session = await verifyEmployeeSession(request.cookies.get(EMPLOYEE_SESSION)?.value);
   return Response.json(await state(session?.employee, webOrigin(request)?.hostname), {
     headers: { "Cache-Control": "private, no-store" },
   });
@@ -75,7 +87,7 @@ export async function POST(request: NextRequest) {
     return error("กรุณาเปิดแอปผ่าน HTTPS หรือ localhost", 403);
   }
 
-  const session = findEmployeeSession(request.cookies.get(EMPLOYEE_SESSION)?.value);
+  const session = await verifyEmployeeSession(request.cookies.get(EMPLOYEE_SESSION)?.value);
   if (!session) return error("กรุณาเข้าสู่ระบบอีกครั้ง", 401);
 
   const body = await request.json().catch(() => null);
@@ -107,14 +119,16 @@ export async function POST(request: NextRequest) {
     const credentials = (await credentialsFor(session.employee, rpID)).map(({ id }) => ({ id }));
     if (ceremony !== "register" && !credentials.length) return error("กรุณาตั้งค่าการยืนยันตัวตนบนอุปกรณ์ก่อน");
 
-    const employee = getEmployee(session.employee);
+    const { employees } = await collections();
+    const employee = await employees.findOne({ _id: session.employee }, { projection: { code: 1, prefix: 1, firstName: 1, lastName: 1 } });
+    if (!employee) return error("กรุณาเข้าสู่ระบบอีกครั้ง", 401);
     const options = ceremony === "register"
       ? await generateRegistrationOptions({
           rpName: "Work HR",
           rpID,
-          userID: new TextEncoder().encode(employee.id),
+          userID: new TextEncoder().encode(employee._id),
           userName: employee.code,
-          userDisplayName: fullName(employee),
+          userDisplayName: `${employee.prefix}${employee.firstName} ${employee.lastName}`,
           attestationType: "none",
           excludeCredentials: credentials,
           authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },

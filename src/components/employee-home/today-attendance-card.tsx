@@ -5,7 +5,7 @@ import { ArrowRight, Clock3, LogIn, LogOut } from "lucide-react";
 import { Badge } from "@radix-ui/themes";
 import { useEmployeeActivity } from "@/components/employee-attendance/activity-provider";
 import { thaiWorkTime } from "@/lib/format";
-import type { SHIFT } from "@/lib/mock";
+import type { SHIFT } from "@/lib/attendance";
 
 type TodayAttendanceCardProps = {
   shift: typeof SHIFT;

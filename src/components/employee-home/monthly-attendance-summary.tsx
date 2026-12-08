@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { Card, Flex, Heading, Text } from "@radix-ui/themes";
 import { thaiMonth } from "@/lib/format";
-import type { Payslip } from "@/lib/payroll";
+import type { summarize } from "@/lib/attendance";
 
 type MonthlyAttendanceSummaryProps = {
   month: string;
-  attendance: Payslip["attendance"];
+  attendance: ReturnType<typeof summarize>;
 };
 
 export function MonthlyAttendanceSummary({ month, attendance }: MonthlyAttendanceSummaryProps) {

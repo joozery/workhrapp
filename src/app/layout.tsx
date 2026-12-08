@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Noto_Sans_Thai } from "next/font/google";
 import { Theme } from "@radix-ui/themes";
 import { NativeStatusBar } from "@/components/native-status-bar";
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="th" className={`${notoThai.variable} antialiased`}>
       <body>
         <Theme accentColor="yellow" grayColor="slate" radius="large" scaling="100%">
-          <NativeStatusBar />
+          <Suspense fallback={null}><NativeStatusBar /></Suspense>
           {children}
         </Theme>
       </body>

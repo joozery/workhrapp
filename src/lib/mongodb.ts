@@ -7,6 +7,39 @@ export type PasskeyDoc = { _id: string; employee: string; rp: string; key: strin
 export type ChallengeDoc = { _id: string; session: string; ceremony: string; origin: string; expiresAt: Date };
 export type ReadNoticeDoc = { employee: string; id: string };
 
+// Documents below are owned by the HR dashboard (../hrdashboard/src/lib/db.ts); keep the shapes in sync.
+export type EmployeeDoc = {
+  _id: string; code: string; prefix: string; firstName: string; lastName: string; nickname: string;
+  position: string; branchId: string; startDate: string; salary: number; positionAllowance: number;
+  phone: string; dayOff: number; active: boolean;
+  idCard?: string; bankName?: string; bankAccount?: string;
+  passwordHash?: string; mustChangePassword?: boolean;
+};
+export type BranchDoc = { _id: string; name: string; commissionRate: number };
+export type LeaveType = "annual" | "sick" | "personal" | "other";
+export type DecisionStatus = "pending" | "approved" | "rejected";
+export type LeaveDoc = {
+  _id: string; employee: string; type: LeaveType; startDate: string; endDate: string; days: number; reason: string;
+  status: DecisionStatus; createdAt: string; decidedBy?: string; decidedAt?: string; decisionNote?: string;
+  attachment?: { key: string; name: string; type: string; size: number }; // medical certificate etc., stored in the S3/R2 bucket (see lib/storage.ts)
+};
+export type RequestDoc = {
+  _id: string; employee: string; kind: "advance" | "slip" | "certificate" | "ot"; status: DecisionStatus; createdAt: string;
+  decidedBy?: string; decidedAt?: string; decisionNote?: string;
+  amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; otDate?: string; otHours?: number;
+};
+export type PayslipLine = { label: string; amount: number };
+export type PayslipData = {
+  sso: number; absentDeduction: number; earnings: PayslipLine[]; deductions: PayslipLine[];
+  totalEarnings: number; totalDeductions: number; net: number;
+};
+/** A closed month: frozen payslips. _id = YYYY-MM. */
+export type PayrollRunDoc = {
+  _id: string; closedAt: string; closedBy: string;
+  payslips: { employee: string; code: string; name: string; branch: string; absentDays: number; slip: PayslipData }[];
+};
+export type LoginAttemptDoc = { _id: string; count: number; lockedUntil?: Date; expiresAt: Date };
+
 // Reuse one client per server instance (and across dev hot reloads).
 const cache = globalThis as typeof globalThis & { workHrMongo?: Promise<Db> };
 
@@ -21,6 +54,7 @@ async function connect() {
     db.collection<PasskeyDoc>("passkeys").createIndex({ employee: 1, rp: 1 }),
     db.collection<ChallengeDoc>("challenges").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection<ReadNoticeDoc>("readNotices").createIndex({ employee: 1, id: 1 }, { unique: true }),
+    db.collection<LoginAttemptDoc>("employeeLoginAttempts").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);
   return db;
 }
@@ -40,6 +74,14 @@ export async function collections() {
     passkeys: db.collection<PasskeyDoc>("passkeys"),
     challenges: db.collection<ChallengeDoc>("challenges"),
     readNotices: db.collection<ReadNoticeDoc>("readNotices"),
+    employees: db.collection<EmployeeDoc>("employees"),
+    branches: db.collection<BranchDoc>("branches"),
+    leaves: db.collection<LeaveDoc>("leaves"),
+    holidays: db.collection<{ _id: string; name: string }>("holidays"), // company holidays, managed in the HR dashboard
+    settings: db.collection<{ _id: string; [field: string]: unknown }>("settings"),
+    requests: db.collection<RequestDoc>("requests"),
+    runs: db.collection<PayrollRunDoc>("payrollRuns"),
+    attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
   };
 }
 

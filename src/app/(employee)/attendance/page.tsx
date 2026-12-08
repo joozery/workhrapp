@@ -1,38 +1,38 @@
 import { Box, Card, Flex, Text } from "@radix-ui/themes";
 import { AttendanceActions } from "@/components/employee-attendance/attendance-actions";
-import { RecordedAttendance } from "@/components/employee-attendance/recorded-attendance";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { CURRENT_EMPLOYEE_ID, monthAttendance } from "@/lib/mock";
+import { summarize } from "@/lib/attendance";
+import { requireEmployee } from "@/lib/current-employee";
+import { attendanceFor, currentMonth } from "@/lib/employee-data";
 import { thaiMonth, thaiShortDate } from "@/lib/format";
-import { attendanceSummary } from "@/lib/payroll";
 
-const METHOD = { fingerprint: "สแกนนิ้ว", face: "สแกนหน้า", "app-gps": "แอป + GPS" };
-const MONTH = "2026-11";
-
-export default function AttendancePage() {
-  const days = monthAttendance(CURRENT_EMPLOYEE_ID, MONTH).reverse();
-  const s = attendanceSummary(CURRENT_EMPLOYEE_ID, MONTH);
+export default async function AttendancePage() {
+  const employee = await requireEmployee();
+  const month = currentMonth();
+  const records = await attendanceFor(employee, month);
+  const s = summarize(records);
+  const days = records.toReversed();
   return (
     <>
       <PageHeader title="เข้างาน" />
       <Box px="4">
         <Flex direction="column" gap="4" mb="4">
           <AttendanceActions />
-          <RecordedAttendance />
         </Flex>
-        <Text as="p" size="3" weight="bold" mb="1">ประวัติตัวอย่าง {thaiMonth(MONTH)}</Text>
+        <Text as="p" size="3" weight="bold" mb="1">ประวัติ {thaiMonth(month)}</Text>
         <Text as="p" size="2" color="gray" mb="3">
           มา {s.worked} วัน · สาย {s.late} ครั้ง ({s.lateMinutes} นาที) · ลา {s.leave} · ขาด {s.absent}
         </Text>
         <Flex direction="column" gap="2" pb="4">
+          {days.length === 0 && <Card><Text size="2" color="gray">ยังไม่มีประวัติในเดือนนี้</Text></Card>}
           {days.map((d) => (
             <Card key={d.date}>
               <Flex justify="between" align="center">
                 <Box>
                   <Text as="p" size="2" weight="medium">{thaiShortDate(d.date)}</Text>
                   <Text as="p" size="1" color="gray">
-                    {d.checkIn ? `${d.checkIn} – ${d.checkOut} · ${METHOD[d.method!]}` : "—"}
+                    {d.checkIn ? `${d.checkIn} – ${d.checkOut ?? "ยังไม่ออกงาน"}` : "—"}
                     {d.lateMinutes ? ` · สาย ${d.lateMinutes} นาที` : ""}
                   </Text>
                 </Box>

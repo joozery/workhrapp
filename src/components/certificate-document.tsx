@@ -1,13 +1,14 @@
-import { company, getBranch, fullName, monthAttendance, PAYROLL_MONTHS, TODAY, type Employee } from "@/lib/mock";
-import { baht, bahtText, thaiDate, thaiMonth } from "@/lib/format";
+import { company } from "@/lib/mock";
+import type { CurrentEmployee } from "@/lib/current-employee";
+import { maskIdCard, todayBangkok } from "@/lib/attendance";
+import { baht, bahtText, thaiDate } from "@/lib/format";
 import { tenure, tenureText } from "@/lib/payroll";
 
-export function CertificateDocument({ employee: e, kind }: { employee: Employee; kind: "work" | "salary" }) {
-  const t = tenure(e.startDate, TODAY);
-  const months = [...PAYROLL_MONTHS].reverse();
-  const workedDays = months
-    .flatMap((m) => monthAttendance(e.id, m))
-    .filter((d) => d.status === "present" || d.status === "late").length;
+type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary" };
+
+export function CertificateDocument({ employee: e, idCard, workedDays, since, kind }: Props) {
+  const today = todayBangkok();
+  const t = tenure(e.startDate, today);
   const income = e.salary + e.positionAllowance;
 
   return (
@@ -16,16 +17,16 @@ export function CertificateDocument({ employee: e, kind }: { employee: Employee;
         <div className="certificate-company">{company.name}</div>
         <div className="certificate-address">{company.address}</div>
       </header>
-      <div className="certificate-date">วันที่ {thaiDate(TODAY)}</div>
+      <div className="certificate-date">วันที่ {thaiDate(today)}</div>
       <h1 id="certificate-title" className="certificate-title">
         {kind === "salary" ? "หนังสือรับรองเงินเดือน" : "หนังสือรับรองการทำงาน"}
       </h1>
 
       <p>
-        หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <b>{fullName(e)}</b> เลขประจำตัวประชาชน {e.idCardMasked} เป็นพนักงานของ{company.name}
-        {" "}ตำแหน่ง <b>{e.position}</b> สังกัด{getBranch(e.branchId).name} ตั้งแต่วันที่ {thaiDate(e.startDate)} จนถึงปัจจุบัน
+        หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <b>{e.prefix}{e.firstName} {e.lastName}</b> เลขประจำตัวประชาชน {maskIdCard(idCard)} เป็นพนักงานของ{company.name}
+        {" "}ตำแหน่ง <b>{e.position}</b> สังกัด{e.branch?.name} ตั้งแต่วันที่ {thaiDate(e.startDate)} จนถึงปัจจุบัน
         รวมอายุงาน <b>{tenureText(t)}</b>
-        {" "}โดยในช่วง {thaiMonth(months[0])} ถึง {thaiMonth(months[months.length - 1])} ได้มาปฏิบัติงานจริงรวม {workedDays} วัน
+        {" "}โดยตั้งแต่วันที่ {thaiDate(since < e.startDate ? e.startDate : since)} ถึงปัจจุบัน ได้มาปฏิบัติงานจริงรวม {workedDays} วัน
       </p>
 
       {kind === "salary" && (
@@ -36,7 +37,7 @@ export function CertificateDocument({ employee: e, kind }: { employee: Employee;
         </p>
       )}
 
-      <p>ให้ไว้ ณ วันที่ {thaiDate(TODAY)} เพื่อใช้เป็นหลักฐานประกอบตามความประสงค์ของพนักงาน</p>
+      <p>ให้ไว้ ณ วันที่ {thaiDate(today)} เพื่อใช้เป็นหลักฐานประกอบตามความประสงค์ของพนักงาน</p>
 
       <div className="certificate-signature">
         ........................................<br />({company.signerName})<br />{company.signerTitle}

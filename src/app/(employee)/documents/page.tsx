@@ -1,16 +1,31 @@
-import { CURRENT_EMPLOYEE_ID, docRequests, PAYROLL_MONTHS } from "@/lib/mock";
 import { PageHeader } from "@/components/page-header";
-import { DocumentsClient } from "./documents-client";
+import { requireEmployee } from "@/lib/current-employee";
+import { visibleSlips } from "@/lib/employee-data";
+import { collections } from "@/lib/mongodb";
+import { DocumentsClient, type DocRequest } from "./documents-client";
 
-export default function DocumentsPage() {
+export default async function DocumentsPage() {
+  const me = await requireEmployee();
+  const { requests } = await collections();
+  const [slips, rows] = await Promise.all([
+    visibleSlips(me._id),
+    requests.find({ employee: me._id, kind: { $in: ["slip", "certificate"] } }).sort({ createdAt: -1 }).limit(50).toArray(),
+  ]);
+  const initial: DocRequest[] = rows.map((r) => ({
+    id: r._id, status: r.status, createdAt: r.createdAt.slice(0, 10), note: r.decisionNote,
+    ...(r.kind === "slip" ? { type: "slip" as const, month: r.month ?? "" } : { type: "certificate" as const, kind: r.certKind ?? "work", purpose: r.purpose ?? "" }),
+  }));
+  // Months that can be requested: past months, not already open.
+  const open = new Set(slips.map((s) => s.month));
+  const now = new Date();
+  const requestable = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1 - i, 1));
+    return d.toISOString().slice(0, 7);
+  }).filter((m) => !open.has(m) && m >= me.startDate.slice(0, 7));
   return (
     <>
       <PageHeader title="เอกสารของฉัน" subtitle="สลิปเงินเดือน และหนังสือรับรอง" />
-      <DocumentsClient
-        employeeId={CURRENT_EMPLOYEE_ID}
-        months={PAYROLL_MONTHS}
-        initialRequests={docRequests.filter((r) => r.employeeId === CURRENT_EMPLOYEE_ID)}
-      />
+      <DocumentsClient months={slips.map((s) => s.month)} requestable={requestable} requests={initial} />
     </>
   );
 }
