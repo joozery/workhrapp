@@ -1,22 +1,20 @@
-import Image from "next/image";
+import { AvatarEditor } from "./avatar-editor";
 import { BriefcaseBusiness, MapPin } from "lucide-react";
 
 type ProfileHeroProps = {
   fullName: string;
   nickname: string;
-  avatarSrc?: string;
+  photoVersion?: string;
   position: string;
   branch: string;
   code: string;
 };
 
-export function ProfileHero({ fullName, nickname, avatarSrc, position, branch, code }: ProfileHeroProps) {
+export function ProfileHero({ fullName, nickname, photoVersion, position, branch, code }: ProfileHeroProps) {
   return (
     <section className="profile-hero" aria-labelledby="profile-name">
       <div className="profile-identity">
-        <span className="profile-avatar" aria-hidden="true">
-          {avatarSrc ? <Image src={avatarSrc} alt="" width={56} height={56} unoptimized /> : nickname}
-        </span>
+        <AvatarEditor nickname={nickname} photoVersion={photoVersion} />
         <div>
           <h2 id="profile-name">{fullName}</h2>
           <p>{position}</p>

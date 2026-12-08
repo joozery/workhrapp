@@ -14,6 +14,7 @@ export type EmployeeDoc = {
   phone: string; dayOff: number; active: boolean; shiftStart?: string; shiftEnd?: string; pdpaConsent?: { version: string; at: string };
   idCard?: string; bankName?: string; bankAccount?: string;
   passwordHash?: string; mustChangePassword?: boolean;
+  photo?: { key: string; name: string; type: string; size: number }; // profile photo in the bucket; the employee or HR can change it
 };
 export type BranchDoc = { _id: string; name: string; commissionRate: number };
 export type LeaveType = "annual" | "sick" | "personal" | "other";

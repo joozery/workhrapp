@@ -139,3 +139,11 @@
 .profile-demo :is(a, button) svg { color: #5f5f5f; }
 .profile-demo :is(a, button):active { background: #f3f3ef; }
 .profile-demo :is(a, button):focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+
+.avatar-editor { position: relative; flex: 0 0 auto; }
+.profile-avatar.avatar-big { position: relative; width: 76px; height: 76px; padding: 0; border-radius: 24px; color: inherit; font-size: 22px; cursor: pointer; }
+.profile-avatar.avatar-big:disabled { cursor: progress; opacity: .85; }
+.avatar-badge { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffd800; color: #111; box-shadow: 0 2px 6px #0006; }
+.avatar-busy { position: absolute; inset: 0; display: grid; place-items: center; background: #000a; font-size: 11px; }
+.avatar-remove { position: absolute; left: -6px; top: -6px; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; color: #b42318; box-shadow: 0 2px 6px #0005; cursor: pointer; }
+.avatar-msg { position: absolute; top: 80px; left: 0; width: 220px; margin: 0; padding: 6px 8px; border-radius: 8px; background: #fee4e2; color: #b42318; font-size: 12px; z-index: 2; }

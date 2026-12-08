@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   const employee = await requireEmployee();
   // The national ID and account number are only read here, and shown masked.
   const { employees } = await collections();
-  const secret = await employees.findOne({ _id: employee._id }, { projection: { idCard: 1, bankAccount: 1 } });
+  const secret = await employees.findOne({ _id: employee._id }, { projection: { idCard: 1, bankAccount: 1, photo: 1 } });
   const bank = [employee.bankName, maskAccount(secret?.bankAccount)].filter(Boolean).join(" ") || "—";
 
   return (
@@ -28,6 +28,7 @@ export default async function ProfilePage() {
       <ProfileHero
         fullName={`${employee.prefix}${employee.firstName} ${employee.lastName}`}
         nickname={employee.nickname}
+        photoVersion={secret?.photo?.key.slice(-12)}
         position={employee.position}
         branch={employee.branch?.name ?? "—"}
         code={employee.code}
