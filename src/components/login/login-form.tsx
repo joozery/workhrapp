@@ -37,6 +37,7 @@ export function LoginForm() {
         {error && <p className="login-error" role="alert">{error}</p>}
         <button type="submit" disabled={pending}>{pending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}</button>
       </form>
+      <p className="login-help"><a href="/privacy" style={{ textDecoration: "underline" }}>นโยบายความเป็นส่วนตัว</a></p>
       <p className="login-help">{manager ? "ลืมรหัสผ่าน? ให้ผู้บริหารรีเซ็ตที่ HR Dashboard" : "ลืมรหัสผ่าน? ติดต่อฝ่ายบุคคลเพื่อรีเซ็ต"}</p>
     </section>
   );

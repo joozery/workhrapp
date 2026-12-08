@@ -72,6 +72,7 @@ export default async function ProfilePage() {
             <Link href="/change-password"><KeyRound size={18} aria-hidden="true" /><span>เปลี่ยนรหัสผ่าน</span></Link>
           </li>
           <li>
+            <a href="/privacy" style={{ display: "block", textAlign: "center", padding: "10px 0", textDecoration: "underline", fontSize: 14 }}>นโยบายความเป็นส่วนตัว</a>
             <LogoutButton />
           </li>
         </ul>

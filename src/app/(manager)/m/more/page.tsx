@@ -27,7 +27,7 @@ export default async function More() {
         ))}
       </div>
       <p className="m-meta">เอกสาร/หัวกระดาษ การปิดงวดเงินเดือน และปรับปรุงรายการเงินเดือน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
-      <div className="m-card m-menu" style={{ padding: 0 }}><LogoutManager /></div>
+      <div className="m-card m-menu" style={{ padding: 0 }}><a href="/privacy">นโยบายความเป็นส่วนตัว</a><LogoutManager /></div>
     </main>
   );
 }
