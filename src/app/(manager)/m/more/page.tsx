@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone } from "lucide-react";
+import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, ScrollText } from "lucide-react";
 import { LogoutManager } from "@/components/logout-manager";
 import { requireManager } from "@/lib/current-manager";
 
@@ -19,11 +19,11 @@ export default async function More() {
     <main className="m-page">
       <div><h1 className="m-title">เพิ่มเติม</h1><p className="m-sub">{me.name} · {me.role === "executive" ? "ผู้บริหาร" : "HR"}</p></div>
       <div className="m-card m-menu" style={{ padding: 0 }}>
-        {ITEMS.map(({ href, label, icon: Icon }) => (
+        {[...ITEMS, ...(me.role === "executive" ? [{ href: "/m/audit", label: "ประวัติการใช้งาน", icon: ScrollText }] : [])].map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href}><Icon size={20} aria-hidden="true" /><span style={{ flex: 1 }}>{label}</span><ChevronRight size={18} aria-hidden="true" /></Link>
         ))}
       </div>
-      <p className="m-meta">รายงาน Excel การตั้งค่า เอกสาร และประวัติการใช้งาน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
+      <p className="m-meta">รายงาน Excel การตั้งค่า เอกสาร/หัวกระดาษ การปิดงวดเงินเดือน และการมอบหมายงาน อยู่ที่ HR Dashboard บนคอมพิวเตอร์</p>
       <div className="m-card m-menu" style={{ padding: 0 }}><LogoutManager /></div>
     </main>
   );
