@@ -126,7 +126,7 @@
   font-weight: 700;
 }
 
-.employee-shortcuts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.employee-shortcuts ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 
 .employee-shortcuts a {
   display: flex;
@@ -153,6 +153,7 @@
 .employee-shortcut-icon[data-color="orange"] { color: #944a17; }
 .employee-shortcut-icon[data-color="green"] { color: #266b59; }
 .employee-shortcut-icon[data-color="blue"] { color: #2e60a0; }
+.employee-shortcut-icon[data-color="red"] { color: #b6402f; }
 
 .employee-card { background: white; }
 .employee-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

@@ -1,6 +1,5 @@
 import { collections } from "@/lib/mongodb";
 
-export const dynamic = "force-dynamic";
 
 /** Temporary diagnostic: reports which env vars exist (booleans only) and whether MongoDB answers. */
 export async function GET() {
