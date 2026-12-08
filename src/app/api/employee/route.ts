@@ -24,7 +24,8 @@ async function credentialsFor(employee: string, rp: string) {
 }
 
 async function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
-  const { leaves, requests } = await collections();
+  const { leaves, requests, announcements } = await collections();
+  const news = await announcements.find({}).sort({ createdAt: -1 }).limit(10).toArray();
   const [decidedLeaves, decidedRequests] = await Promise.all([
     leaves.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
     requests.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
@@ -45,6 +46,8 @@ async function noticesFor(employee: string, punches: EmployeeActivity["punches"]
       href: request.kind === "advance" || request.kind === "ot" ? "/requests" : "/documents",
     })),
   ];
+
+  for (const a of news) notices.push({ id: `an-${a._id}`, title: `ข่าวสาร: ${a.title}`, timestamp: a.createdAt, href: "/home" });
 
   for (const punch of punches) {
     notices.push({ id: `in-${punch.date}`, title: "บันทึกเวลาเข้างานแล้ว", timestamp: punch.checkIn, href: "/attendance" });

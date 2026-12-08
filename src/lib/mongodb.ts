@@ -28,6 +28,7 @@ export type RequestDoc = {
   decidedBy?: string; decidedAt?: string; decisionNote?: string;
   amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; otDate?: string; otHours?: number; fixDate?: string; fixIn?: string; fixOut?: string;
 };
+export type AnnouncementDoc = { _id: string; title: string; body: string; createdBy: string; createdAt: string };
 export type TaskStatus = "todo" | "doing" | "submitted" | "done";
 export type TaskDoc = {
   _id: string; title: string; description: string; employee: string; assignedBy: string; priority: "low" | "normal" | "high" | "urgent"; dueDate: string;
@@ -87,6 +88,7 @@ export async function collections() {
     settings: db.collection<{ _id: string; [field: string]: unknown }>("settings"),
     requests: db.collection<RequestDoc>("requests"),
     tasks: db.collection<TaskDoc>("tasks"),
+    announcements: db.collection<AnnouncementDoc>("announcements"),
     dailyReports: db.collection<DailyReportDoc>("dailyReports"),
     runs: db.collection<PayrollRunDoc>("payrollRuns"),
     attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
