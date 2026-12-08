@@ -48,7 +48,7 @@ export default async function Settings() {
           </MForm>
         </div>
       )}
-      <p className="m-meta">เอกสาร/หัวกระดาษ การเชื่อมต่อ AI/Push/เครื่องสแกน ตั้งค่าที่ HR Dashboard</p>
+      <p className="m-meta">การเชื่อมต่อ AI/Push/เครื่องสแกน ตั้งค่าที่ HR Dashboard</p>
     </main>
   );
 }

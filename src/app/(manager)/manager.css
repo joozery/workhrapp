@@ -74,7 +74,8 @@
 .m-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .m-quick a { display: grid; gap: 6px; justify-items: center; padding: 12px 4px 10px; border-radius: 16px; background: #fff; border: 1px solid #ecece8; color: #111; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; }
 .m-quick a:active { background: #f6f6f4; }
-.m-quick span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff3b0; color: #6b4e00; }
+.m-quick span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: radial-gradient(circle at 50% 30%, #fff9df, #fff2ba); }
+.m-quick img { width: 48px; height: 48px; object-fit: contain; }
 .m-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .m-card-head strong { font-size: 15px; }
 .m-card-head a { font-size: 13px; font-weight: 600; color: #7a5b00; text-decoration: none; }

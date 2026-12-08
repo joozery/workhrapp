@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, ScrollText, Settings, FileSpreadsheet } from "lucide-react";
+import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, ScrollText, Settings, FileSpreadsheet, FileText } from "lucide-react";
 import { LogoutManager } from "@/components/logout-manager";
 import { requireManager } from "@/lib/current-manager";
 
@@ -9,6 +9,7 @@ export const instant = false;
 const ITEMS = [
   { href: "/m/payroll", label: "เงินเดือน", icon: Banknote },
   { href: "/m/tasks", label: "งานที่มอบหมาย", icon: ClipboardList },
+  { href: "/m/documents", label: "เอกสาร/หัวกระดาษ", icon: FileText },
   { href: "/m/reports", label: "รายงาน Excel", icon: FileSpreadsheet },
   { href: "/m/announcements", label: "ข่าวสาร", icon: Megaphone },
   { href: "/m/holidays", label: "วันหยุดบริษัท", icon: CalendarHeart },

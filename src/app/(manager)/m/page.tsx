@@ -1,6 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Badge } from "@radix-ui/themes";
-import { CalendarClock, CheckCheck, ClipboardPlus, UserPlus, type LucideIcon } from "lucide-react";
 import { StaffAvatar } from "@/components/staff-avatar";
 import { StatusBadge } from "@/components/status-badge";
 import { requireManager } from "@/lib/current-manager";
@@ -28,11 +28,11 @@ export default async function ManagerHome() {
 
   const pct = working.length ? Math.round((scanned.length / working.length) * 100) : 0;
   const R = 34, C = 2 * Math.PI * R;
-  const QUICK: { href: string; label: string; icon: LucideIcon }[] = [
-    { href: "/m/approvals", label: "อนุมัติ", icon: CheckCheck },
-    { href: "/m/tasks/new", label: "มอบหมายงาน", icon: ClipboardPlus },
-    { href: "/m/approvals/new", label: "บันทึกแทน", icon: CalendarClock },
-    { href: "/m/employees/new", label: "เพิ่มพนักงาน", icon: UserPlus },
+  const QUICK = [
+    { href: "/m/approvals", label: "อนุมัติ", icon: "/manager-icons/approval.webp" },
+    { href: "/m/tasks/new", label: "มอบหมายงาน", icon: "/manager-icons/assignment.webp" },
+    { href: "/m/approvals/new", label: "บันทึกแทน", icon: "/manager-icons/record-for-employee.webp" },
+    { href: "/m/employees/new", label: "เพิ่มพนักงาน", icon: "/manager-icons/add-employee.webp" },
   ];
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Bangkok" }).format(new Date()));
   const greet = hour < 12 ? "อรุณสวัสดิ์" : hour < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
@@ -59,8 +59,8 @@ export default async function ManagerHome() {
       </section>
 
       <nav className="m-quick" aria-label="ทางลัด">
-        {QUICK.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href}><span><Icon size={22} aria-hidden="true" /></span>{label}</Link>
+        {QUICK.map(({ href, label, icon }) => (
+          <Link key={href} href={href}><span><Image src={icon} width={48} height={48} alt="" aria-hidden="true" /></span>{label}</Link>
         ))}
       </nav>
 
