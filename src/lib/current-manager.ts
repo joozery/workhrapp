@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { MANAGER_SESSION, MANAGER_TTL, createManagerSession, managerTag, readManagerSession } from "./manager-session";
@@ -19,6 +20,7 @@ export async function setManagerCookie(userId: string, passwordHash: string) {
 
 /** The signed-in HR / executive, re-checked against the DB so deleting the user or changing the password signs them out. */
 export const getCurrentManager = cache(async (): Promise<CurrentManager | undefined> => {
+  await io(); // reads the clock (expiry): keep it out of the prerendered static shell
   const session = readManagerSession((await cookies()).get(MANAGER_SESSION)?.value);
   if (!session) return undefined;
   const { users } = await collections();
