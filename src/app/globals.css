@@ -36,12 +36,12 @@ body {
   margin: 0 auto;
   background: white;
   color: black;
-  padding: 16mm 14mm;
-  font-size: 14px;
-  line-height: 1.6;
+  padding: 20mm 18mm;
+  font-size: 17px;
+  line-height: 1.7;
 }
 .a4 table { width: 100%; border-collapse: collapse; }
-.a4 td, .a4 th { border: 1px solid #bbb; padding: 4px 8px; }
+.a4 td, .a4 th { border: 1px solid #bbb; padding: 9px 12px; }
 .a4 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 @media print {
