@@ -32,6 +32,8 @@ export const AUDIT_ACTIONS = {
   "pdpa.anonymize": "ลบ/ทำให้ข้อมูลพนักงานไม่ระบุตัวตน",
   "app.login": "[แอป] เข้าสู่ระบบ",
   "app.loginfail": "[แอป] เข้าสู่ระบบไม่สำเร็จ",
+  "app.checkin": "[แอป] ลงเวลาเข้างาน",
+  "app.checkout": "[แอป] ลงเวลาออกงาน",
   "app.leave": "[แอป] ยื่นใบลา",
   "app.advance": "[แอป] ขอเบิกเงินล่วงหน้า",
   "app.certificate": "[แอป] ขอหนังสือรับรอง",

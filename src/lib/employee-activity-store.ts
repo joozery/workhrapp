@@ -29,11 +29,11 @@ const sign = (payload: string, secret: string) => createHmac("sha256", secret).u
 /** Short fingerprint of the password hash: a password change or reset invalidates every existing session. */
 export const passwordTag = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
 
-export function createEmployeeSession(employee: string, passwordHash: string) {
+export function createEmployeeSession(employee: string, passwordHash: string, ttl: number = SESSION_TTL) {
   const secret = sessionSecret();
   if (!secret) throw new Error("WORK_HR_SESSION_SECRET is not set");
   const payload = Buffer.from(
-    JSON.stringify({ e: employee, t: passwordTag(passwordHash), x: Date.now() + SESSION_TTL * 1000, n: randomBytes(9).toString("base64url") }),
+    JSON.stringify({ e: employee, t: passwordTag(passwordHash), x: Date.now() + ttl * 1000, n: randomBytes(9).toString("base64url") }),
   ).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;
 }
