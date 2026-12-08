@@ -64,7 +64,12 @@ export async function submitAdvance(input: { amount: number; note: string }): Pr
   if (!Number.isInteger(amount) || amount < 100) return fail("จำนวนเงินต้องเป็นจำนวนเต็มตั้งแต่ 100 บาทขึ้นไป");
   if (amount > me.salary) return fail("ขอเบิกได้ไม่เกินเงินเดือนของคุณ");
 
-  const { requests } = await collections();
+  const { requests, settings } = await collections();
+  const pct = await settings.findOne({ _id: "work" }).then((d) => (typeof d?.advanceLimitPct === "number" ? d.advanceLimitPct : 50));
+  const month = todayBangkok().slice(0, 7);
+  const monthRows = await requests.find({ employee: me._id, kind: "advance", status: { $in: ["pending", "approved"] }, createdAt: { $gte: `${month}-01`, $lt: `${month}-32` } }, { projection: { amount: 1 } }).toArray();
+  const room = Math.max(0, Math.floor((me.salary * pct) / 100) - monthRows.reduce((s, r) => s + (r.amount ?? 0), 0));
+  if (amount > room) return fail(`เกินวงเงินเบิกล่วงหน้าของเดือนนี้ (เหลือ ${room.toLocaleString("th-TH")} บาท)`);
   const pending = await requests.find({ employee: me._id, kind: "advance", status: "pending" }, { projection: { amount: 1 } }).toArray();
   if (pending.length >= 3) return fail("มีคำขอเบิกรออนุมัติอยู่แล้ว กรุณารอการพิจารณา");
   if (pending.reduce((s, r) => s + (r.amount ?? 0), 0) + amount > me.salary) return fail("ยอดรออนุมัติรวมเกินเงินเดือน");
