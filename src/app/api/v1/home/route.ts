@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     punch: punch ? { checkIn: punch.checkIn, checkOut: punch.checkOut } : null,
     month,
     summary: summarize(records),
-    latestSlip: latest ? { month: latest.month, net: (latest.slip as { net?: number }).net ?? null } : null,
+    latestSlip: latest ? { month: latest.month, net: latest.slip.net, totalEarnings: latest.slip.totalEarnings, totalDeductions: latest.slip.totalDeductions } : null,
     news: news.map(a => ({ id: a._id, title: a.title, body: a.body, createdAt: a.createdAt })),
   });
 }
