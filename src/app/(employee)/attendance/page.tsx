@@ -7,6 +7,9 @@ import { requireEmployee } from "@/lib/current-employee";
 import { attendanceFor, currentMonth } from "@/lib/employee-data";
 import { thaiMonth, thaiShortDate } from "@/lib/format";
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function AttendancePage() {
   const employee = await requireEmployee();
   const month = currentMonth();

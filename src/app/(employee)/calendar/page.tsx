@@ -14,6 +14,9 @@ const shiftMonth = (ym: string, n: number) => {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 };
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   const employee = await requireEmployee();
   const sp = await searchParams;

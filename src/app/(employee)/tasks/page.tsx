@@ -6,6 +6,9 @@ import { TasksClient } from "./tasks-client";
 
 export const metadata = { title: "งานของฉัน | Work HR" };
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function TasksPage() {
   const me = await requireEmployee();
   const { tasks, dailyReports } = await collections();

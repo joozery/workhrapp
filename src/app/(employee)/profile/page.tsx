@@ -12,6 +12,9 @@ import "./profile.css";
 
 export const metadata = { title: "ข้อมูลของฉัน | Work HR" };
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function ProfilePage() {
   const employee = await requireEmployee();
   // The national ID and account number are only read here, and shown masked.

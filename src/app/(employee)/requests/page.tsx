@@ -5,6 +5,9 @@ import { getLeaveQuota, leaveUsed } from "@/lib/leave-quota";
 import { collections } from "@/lib/mongodb";
 import { RequestsClient } from "./requests-client";
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function RequestsPage() {
   const me = await requireEmployee();
   const { leaves, requests } = await collections();

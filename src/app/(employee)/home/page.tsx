@@ -9,6 +9,9 @@ import { PdpaConsent } from "./pdpa";
 import { requireEmployee } from "@/lib/current-employee";
 import { attendanceFor, closedSlips, currentMonth, shiftFor } from "@/lib/employee-data";
 
+// Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
+export const instant = false;
+
 export default async function HomePage() {
   const employee = await requireEmployee();
   const month = currentMonth();
