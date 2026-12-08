@@ -4,8 +4,7 @@ import { baht, bahtText, thaiDate, thaiMonth } from "@/lib/format";
 import type { PayslipData } from "@/lib/mongodb";
 
 export function SlipDocument({ employee: e, month, slip }: { employee: CurrentEmployee; month: string; slip: PayslipData }) {
-  const rows = Math.max(slip.earnings.length, slip.deductions.length);
-  return (
+    return (
     <div className="a4">
       <div style={{ textAlign: "center", marginBottom: 12 }}>
         <div style={{ fontSize: 18, fontWeight: 700 }}>{company.name}</div>
@@ -14,7 +13,7 @@ export function SlipDocument({ employee: e, month, slip }: { employee: CurrentEm
         <div>ประจำเดือน {thaiMonth(month)}</div>
       </div>
 
-      <table style={{ marginBottom: 12 }}>
+      <table className="slip-info" style={{ marginBottom: 12 }}>
         <tbody>
           <tr><td>รหัสพนักงาน: {e.code}</td><td>ชื่อ-สกุล: {e.prefix}{e.firstName} {e.lastName}</td></tr>
           <tr><td>ตำแหน่ง: {e.position}</td><td>สาขา: {e.branch?.name}</td></tr>
@@ -22,34 +21,34 @@ export function SlipDocument({ employee: e, month, slip }: { employee: CurrentEm
         </tbody>
       </table>
 
-      <table>
-        <thead>
-          <tr style={{ background: "#f1f1f1" }}>
-            <th>รายได้</th><th className="num">จำนวนเงิน</th><th>รายการหัก</th><th className="num">จำนวนเงิน</th>
-          </tr>
-        </thead>
+      <div className="slip-split">
+        <table>
+          <thead><tr style={{ background: "#f1f1f1" }}><th>รายได้</th><th className="num">จำนวนเงิน</th></tr></thead>
+          <tbody>
+            {slip.earnings.map((l, i) => <tr key={i}><td>{l.label}</td><td className="num">{baht(l.amount)}</td></tr>)}
+            <tr style={{ fontWeight: 700 }}><td>รวมรายได้</td><td className="num">{baht(slip.totalEarnings)}</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr style={{ background: "#f1f1f1" }}><th>รายการหัก</th><th className="num">จำนวนเงิน</th></tr></thead>
+          <tbody>
+            {slip.deductions.length === 0 && <tr><td colSpan={2} style={{ color: "#777" }}>ไม่มีรายการหัก</td></tr>}
+            {slip.deductions.map((l, i) => <tr key={i}><td>{l.label}</td><td className="num">{baht(l.amount)}</td></tr>)}
+            <tr style={{ fontWeight: 700 }}><td>รวมรายการหัก</td><td className="num">{baht(slip.totalDeductions)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <table className="slip-net">
         <tbody>
-          {Array.from({ length: rows }, (_, i) => (
-            <tr key={i}>
-              <td>{slip.earnings[i]?.label}</td>
-              <td className="num">{slip.earnings[i] && baht(slip.earnings[i].amount)}</td>
-              <td>{slip.deductions[i]?.label}</td>
-              <td className="num">{slip.deductions[i] && baht(slip.deductions[i].amount)}</td>
-            </tr>
-          ))}
-          <tr style={{ fontWeight: 700 }}>
-            <td>รวมรายได้</td><td className="num">{baht(slip.totalEarnings)}</td>
-            <td>รวมรายการหัก</td><td className="num">{baht(slip.totalDeductions)}</td>
-          </tr>
           <tr style={{ fontWeight: 700, background: "#f1f1f1" }}>
-            <td colSpan={2}>เงินได้สุทธิ</td>
-            <td colSpan={2} className="num" style={{ fontSize: 16 }}>{baht(slip.net)} บาท</td>
+            <td>เงินได้สุทธิ</td>
+            <td className="num" style={{ fontSize: 16 }}>{baht(slip.net)} บาท</td>
           </tr>
-          <tr><td colSpan={4} style={{ textAlign: "center" }}>({bahtText(slip.net)})</td></tr>
+          <tr><td colSpan={2} style={{ textAlign: "center" }}>({bahtText(slip.net)})</td></tr>
         </tbody>
       </table>
 
-      <div style={{ marginTop: 40, display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+      <div className="slip-sign" style={{ marginTop: 40, display: "flex", justifyContent: "space-between", fontSize: 13 }}>
         <div style={{ textAlign: "center" }}>........................................<br />ผู้รับเงิน</div>
         <div style={{ textAlign: "center" }}>........................................<br />ผู้จ่ายเงิน</div>
       </div>
