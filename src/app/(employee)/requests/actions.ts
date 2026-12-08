@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { addDays, todayBangkok, workingDays } from "@/lib/attendance";
+import { appAudit } from "@/lib/audit";
 import { requireEmployee } from "@/lib/current-employee";
 import { getLeaveQuota, leaveUsed } from "@/lib/leave-quota";
 import { collections, type LeaveType } from "@/lib/mongodb";
@@ -54,6 +55,7 @@ export async function submitLeave(formData: FormData): Promise<FormResult> {
   }
   await leaves.insertOne({ _id: newId("lv"), employee: me._id, type: type as LeaveType, startDate, endDate, days, reason, status: "pending", createdAt: new Date().toISOString(), ...(attachment ? { attachment } : {}) });
   revalidatePath("/requests");
+  await appAudit(me, "app.leave");
   return { ok: true };
 }
 
@@ -76,6 +78,7 @@ export async function submitAdvance(input: { amount: number; note: string }): Pr
 
   await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "advance", status: "pending", createdAt: new Date().toISOString(), amount, note });
   revalidatePath("/requests");
+  await appAudit(me, "app.advance");
   return { ok: true };
 }
 
@@ -88,6 +91,7 @@ export async function submitCertificate(input: { certKind: string; purpose: stri
   if (await requests.countDocuments({ employee: me._id, kind: "certificate", certKind: input.certKind, status: "pending" })) return fail("มีคำขอหนังสือประเภทนี้รออนุมัติอยู่แล้ว");
   await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "certificate", status: "pending", createdAt: new Date().toISOString(), certKind: input.certKind, purpose });
   revalidatePath("/documents");
+  await appAudit(me, "app.certificate");
   return { ok: true };
 }
 
@@ -98,6 +102,7 @@ export async function submitSlipRequest(input: { month: string }): Promise<FormR
   if (await requests.countDocuments({ employee: me._id, kind: "slip", month: input.month, status: { $in: ["pending", "approved"] } })) return fail("เคยขอสลิปเดือนนี้แล้ว");
   await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "slip", status: "pending", createdAt: new Date().toISOString(), month: input.month });
   revalidatePath("/documents");
+  await appAudit(me, "app.slip");
   return { ok: true };
 }
 
@@ -120,6 +125,7 @@ export async function submitOt(input: { date: string; hours: number; reason: str
 
   await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "ot", status: "pending", createdAt: new Date().toISOString(), otDate: date, otHours: hours, note });
   revalidatePath("/requests");
+  await appAudit(me, "app.ot");
   return { ok: true };
 }
 
@@ -139,5 +145,6 @@ export async function submitPunchFix(input: { date: string; checkIn: string; che
   if ((await requests.countDocuments({ employee: me._id, kind: "punch", status: "pending" })) >= MAX_PENDING) return fail("มีคำขอรออนุมัติหลายรายการแล้ว กรุณารอการพิจารณา");
   await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "punch", status: "pending", createdAt: new Date().toISOString(), fixDate: date, fixIn: checkIn, ...(checkOut ? { fixOut: checkOut } : {}), note });
   revalidatePath("/requests");
+  await appAudit(me, "app.punchfix");
   return { ok: true };
 }

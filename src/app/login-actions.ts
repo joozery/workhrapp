@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { appAudit } from "@/lib/audit";
 import { setEmployeeCookie } from "@/lib/current-employee";
 import { EMPLOYEE_SESSION, sessionConfigured } from "@/lib/employee-activity-store";
 import { collections } from "@/lib/mongodb";
@@ -30,10 +31,12 @@ export async function loginEmployee(_previous: string, formData: FormData): Prom
       { $set: { count: lockedUntil ? 0 : count, expiresAt: new Date(Date.now() + 60 * 60_000), ...(lockedUntil ? { lockedUntil } : {}) } },
       { upsert: true },
     );
+    await appAudit({ code: code || "?", firstName: "", lastName: "" }, "app.loginfail", code.slice(0, 40));
     return "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง";
   }
 
   await attempts.deleteOne({ _id: code });
+  await appAudit(employee, "app.login");
   await setEmployeeCookie(employee._id, employee.passwordHash!);
   redirect(employee.mustChangePassword ? "/change-password" : "/home");
 }

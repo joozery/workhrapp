@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { todayBangkok } from "@/lib/attendance";
+import { appAudit } from "@/lib/audit";
 import { requireEmployee } from "@/lib/current-employee";
 import { collections } from "@/lib/mongodb";
 import { deleteFile, uploadFile, type StoredFile } from "@/lib/storage";
@@ -20,6 +21,7 @@ export async function setTaskStatus(id: string, status: "doing" | "submitted", n
     { $set: { status, updatedAt: now, ...(status === "submitted" ? { submittedAt: now, submitNote: String(note ?? "").trim().slice(0, 300) } : {}) } },
   );
   if (result.matchedCount === 0) return fail("ไม่สามารถเปลี่ยนสถานะงานนี้ได้");
+  await appAudit(me, "app.task", id, status);
   revalidatePath("/tasks");
   return { ok: true };
 }
@@ -41,6 +43,7 @@ export async function saveDailyReport(formData: FormData): Promise<FormResult> {
   }
   const now = new Date().toISOString();
   await dailyReports.updateOne({ _id: id }, { $set: { employee: me._id, date, text, updatedAt: now, ...(attachment ? { attachment } : {}) }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await appAudit(me, "app.report", date);
   revalidatePath("/tasks");
   return { ok: true };
 }
