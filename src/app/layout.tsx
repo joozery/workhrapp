@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Noto_Sans_Thai } from "next/font/google";
 import { Theme } from "@radix-ui/themes";
+import { ConfirmProvider } from "@/components/confirm-provider";
 import { NativeStatusBar } from "@/components/native-status-bar";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Theme accentColor="yellow" grayColor="slate" radius="large" scaling="100%">
           <Suspense fallback={null}><NativeStatusBar /></Suspense>
-          {children}
+          <ConfirmProvider>{children}</ConfirmProvider>
         </Theme>
       </body>
     </html>

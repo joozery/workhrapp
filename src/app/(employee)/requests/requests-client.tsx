@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Box, Button, Callout, Card, Dialog, Flex, Select, Tabs, Text, TextField } from "@radix-ui/themes";
 import { Info, Plus } from "lucide-react";
+import { useConfirm } from "@/components/confirm-provider";
 import { RequestBadge } from "@/components/status-badge";
 import { baht, thaiDate } from "@/lib/format";
 import { submitAdvance, submitLeave, submitPunchFix, type FormResult } from "./actions";
@@ -41,6 +42,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
   const [leave, setLeave] = useState({ type: "personal", startDate: today, endDate: today, reason: "" });
   const [leaveFile, setLeaveFile] = useState<File | null>(null);
 
+  const confirm = useConfirm();
   const adv = useSubmit(() => { setAdvOpen(false); setAmount(""); setNote(""); });
   const [fixOpen, setFixOpen] = useState(false);
   const [fix, setFix] = useState({ date: today, checkIn: "08:30", checkOut: "", reason: "" });
@@ -69,7 +71,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
                 <TextField.Root type="number" inputMode="numeric" min={100} step={100} placeholder="จำนวนเงิน (บาท)" value={amount} onChange={(e) => setAmount(e.target.value)} />
                 <TextField.Root placeholder="เหตุผล" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
                 {adv.error && <Text size="2" color="red" role="alert">{adv.error}</Text>}
-                <Button disabled={adv.pending || !Number(amount)} onClick={() => adv.run(() => submitAdvance({ amount: Number(amount), note }))}>
+                <Button disabled={adv.pending || !Number(amount)} onClick={async () => { if (await confirm({ title: `ขอเบิกเงิน ${baht(Number(amount))} บาท?`, description: "ยอดที่อนุมัติจะถูกหักจากเงินเดือนงวดนี้", confirmLabel: "ส่งคำขอ" })) adv.run(() => submitAdvance({ amount: Number(amount), note })); }}>
                   {adv.pending ? "กำลังส่ง…" : "ส่งคำขอ"}
                 </Button>
               </Flex>
@@ -108,7 +110,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
                 <label><Text size="1" color="gray">เวลาออกงานที่ถูกต้อง (ถ้ามี)</Text><TextField.Root type="time" value={fix.checkOut} onChange={(e) => setFix({ ...fix, checkOut: e.target.value })} /></label>
                 <TextField.Root placeholder="เหตุผล เช่น ลืมสแกนเข้างาน" maxLength={300} value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} />
                 {fixSub.error && <Text size="2" color="red" role="alert">{fixSub.error}</Text>}
-                <Button disabled={fixSub.pending || !fix.checkIn} onClick={() => fixSub.run(() => submitPunchFix({ date: fix.date, checkIn: fix.checkIn, checkOut: fix.checkOut, reason: fix.reason }))}>{fixSub.pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
+                <Button disabled={fixSub.pending || !fix.checkIn} onClick={async () => { if (await confirm({ title: "ส่งคำขอแก้ไขเวลาลงเวลา?", description: `วันที่ ${thaiDate(fix.date)} เวลาเข้า ${fix.checkIn}${fix.checkOut ? ` เวลาออก ${fix.checkOut}` : ""}`, confirmLabel: "ส่งคำขอ" })) fixSub.run(() => submitPunchFix({ date: fix.date, checkIn: fix.checkIn, checkOut: fix.checkOut, reason: fix.reason })); }}>{fixSub.pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
               </Flex>
             </Dialog.Content>
           </Dialog.Root>
@@ -176,12 +178,12 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
                   </label>
                 )}
                 {lv.error && <Text size="2" color="red" role="alert">{lv.error}</Text>}
-                <Button disabled={lv.pending} onClick={() => lv.run(() => {
+                <Button disabled={lv.pending} onClick={async () => { if (await confirm({ title: "ส่งใบลา?", description: `${thaiDate(leave.startDate)} ถึง ${thaiDate(leave.endDate)}`, confirmLabel: "ส่งใบลา" })) lv.run(() => {
                   const fd = new FormData();
                   for (const [k, v] of Object.entries(leave)) fd.set(k, v);
                   if (leave.type === "sick" && leaveFile) fd.set("file", leaveFile);
                   return submitLeave(fd);
-                })}>{lv.pending ? "กำลังส่ง…" : "ส่งใบลา"}</Button>
+                }); }}>{lv.pending ? "กำลังส่ง…" : "ส่งใบลา"}</Button>
               </Flex>
             </Dialog.Content>
           </Dialog.Root>

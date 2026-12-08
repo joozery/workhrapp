@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BriefcaseBusiness, CircleHelp, ContactRound, KeyRound, LogOut, Wallet } from "lucide-react";
 import { ProfileDetails } from "@/components/employee-profile/profile-details";
 import { ProfileHero } from "@/components/employee-profile/profile-hero";
-import { logoutEmployee } from "@/app/login-actions";
+import { LogoutButton } from "@/components/logout-button";
 import { maskAccount, maskIdCard, todayBangkok } from "@/lib/attendance";
 import { requireEmployee } from "@/lib/current-employee";
 import { baht, thaiDate } from "@/lib/format";
@@ -72,9 +72,7 @@ export default async function ProfilePage() {
             <Link href="/change-password"><KeyRound size={18} aria-hidden="true" /><span>เปลี่ยนรหัสผ่าน</span></Link>
           </li>
           <li>
-            <form action={logoutEmployee}>
-              <button type="submit"><LogOut size={18} aria-hidden="true" /><span>ออกจากระบบ</span></button>
-            </form>
+            <LogoutButton />
           </li>
         </ul>
       </nav>

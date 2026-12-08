@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Box, Button, Card, Dialog, Flex, Tabs, Text, TextArea, TextField } from "@radix-ui/themes";
+import { useConfirm } from "@/components/confirm-provider";
 import { thaiDate } from "@/lib/format";
 import { saveDailyReport, setTaskStatus, type FormResult } from "./actions";
 
@@ -27,6 +28,7 @@ function useRun() {
 }
 
 export function TasksClient({ today, tasks, reports }: { today: string; tasks: Task[]; reports: Report[] }) {
+  const confirm = useConfirm();
   const t = useRun();
   const [submitFor, setSubmitFor] = useState<Task | null>(null);
   const [note, setNote] = useState("");
@@ -61,7 +63,7 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
                     <Badge variant="soft" color={PRIORITY[x.priority]?.color ?? "gray"}>{PRIORITY[x.priority]?.label ?? x.priority}</Badge>
                   </Flex>
                 </Flex>
-                {x.status === "todo" && <Button mt="3" size="2" disabled={t.pending} onClick={() => t.run(() => setTaskStatus(x.id, "doing", ""))}>เริ่มทำ</Button>}
+                {x.status === "todo" && <Button mt="3" size="2" disabled={t.pending} onClick={async () => { if (await confirm({ title: `เริ่มทำงาน "${x.title}"?`, confirmLabel: "เริ่มทำ" })) t.run(() => setTaskStatus(x.id, "doing", "")); }}>เริ่มทำ</Button>}
                 {x.status === "doing" && <Button mt="3" size="2" onClick={() => { setSubmitFor(x); setNote(""); t.clear(); }}>ส่งงาน</Button>}
               </Card>
             ))}
@@ -79,12 +81,12 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
                   <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                 </label>
                 {r.error && <Text size="2" color="red" role="alert">{r.error}</Text>}
-                <Button disabled={r.pending || text.trim().length < 3} onClick={() => r.run(() => {
+                <Button disabled={r.pending || text.trim().length < 3} onClick={async () => { if (!(await confirm({ title: todays ? "อัปเดตรายงานวันนี้?" : "ส่งรายงานประจำวัน?", confirmLabel: "ยืนยัน" }))) return; r.run(() => {
                   const fd = new FormData();
                   fd.set("text", text);
                   if (file) fd.set("file", file);
                   return saveDailyReport(fd);
-                }, () => setFile(null))}>{r.pending ? "กำลังบันทึก…" : todays ? "อัปเดตรายงาน" : "ส่งรายงาน"}</Button>
+                }, () => setFile(null)); }}>{r.pending ? "กำลังบันทึก…" : todays ? "อัปเดตรายงาน" : "ส่งรายงาน"}</Button>
               </Flex>
             </Card>
             {reports.filter((x) => x.date !== today).map((x) => (
@@ -104,7 +106,7 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
           <Flex direction="column" gap="3">
             <TextField.Root placeholder="สรุปผลงานที่ทำ (ไม่ใส่ก็ได้)" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
             {t.error && <Text size="2" color="red" role="alert">{t.error}</Text>}
-            <Button disabled={t.pending} onClick={() => submitFor && t.run(() => setTaskStatus(submitFor.id, "submitted", note), () => setSubmitFor(null))}>{t.pending ? "กำลังส่ง…" : "ส่งให้ตรวจ"}</Button>
+            <Button disabled={t.pending} onClick={async () => { if (submitFor && await confirm({ title: "ส่งงานให้หัวหน้าตรวจ?", description: "ส่งแล้วแก้ไขไม่ได้จนกว่าจะถูกตีกลับ", confirmLabel: "ส่งงาน" })) t.run(() => setTaskStatus(submitFor.id, "submitted", note), () => setSubmitFor(null)); }}>{t.pending ? "กำลังส่ง…" : "ส่งให้ตรวจ"}</Button>
           </Flex>
         </Dialog.Content>
       </Dialog.Root>

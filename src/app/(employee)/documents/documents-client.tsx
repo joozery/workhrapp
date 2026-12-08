@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useConfirm } from "@/components/confirm-provider";
 import { useRouter } from "next/navigation";
 import { Box, Button, Card, Dialog, Flex, Heading, Select, Text, TextField } from "@radix-ui/themes";
 import { FileText, Award, History, ChevronRight } from "lucide-react";
@@ -17,6 +18,7 @@ const CERT_LABEL = { work: "หนังสือรับรองการท�
 
 export function DocumentsClient({ months, requestable, requests }: { months: string[]; requestable: string[]; requests: DocRequest[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [certOpen, setCertOpen] = useState(false);
@@ -51,7 +53,7 @@ export function DocumentsClient({ months, requestable, requests }: { months: str
               </Select.Root>
               <TextField.Root placeholder="นำไปใช้เพื่อ เช่น ยื่นกู้ธนาคาร" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
               {error && <Text size="2" color="red" role="alert">{error}</Text>}
-              <Button disabled={pending} onClick={() => send(() => submitCertificate({ certKind: kind, purpose }), () => { setCertOpen(false); setPurpose(""); })}>{pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
+              <Button disabled={pending} onClick={async () => { if (await confirm({ title: `ส่งคำขอหนังสือรับรอง${kind === "work" ? "การทำงาน" : "เงินเดือน"}?`, description: "HR จะพิจารณาและแจ้งผลในแอป", confirmLabel: "ส่งคำขอ" })) send(() => submitCertificate({ certKind: kind, purpose }), () => { setCertOpen(false); setPurpose(""); }); }}>{pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
             </Flex>
           </Dialog.Content>
         </Dialog.Root>
@@ -67,7 +69,7 @@ export function DocumentsClient({ months, requestable, requests }: { months: str
                 <Select.Content>{requestable.map((m) => <Select.Item key={m} value={m}>{thaiMonth(m)}</Select.Item>)}</Select.Content>
               </Select.Root>
               {error && <Text size="2" color="red" role="alert">{error}</Text>}
-              <Button disabled={pending || !oldMonth} onClick={() => send(() => submitSlipRequest({ month: oldMonth }), () => setSlipOpen(false))}>{pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
+              <Button disabled={pending || !oldMonth} onClick={async () => { if (await confirm({ title: "ส่งคำขอสลิปย้อนหลัง?", description: `เดือน ${oldMonth}`, confirmLabel: "ส่งคำขอ" })) send(() => submitSlipRequest({ month: oldMonth }), () => setSlipOpen(false)); }}>{pending ? "กำลังส่ง…" : "ส่งคำขอ"}</Button>
             </Flex>
           </Dialog.Content>
         </Dialog.Root>

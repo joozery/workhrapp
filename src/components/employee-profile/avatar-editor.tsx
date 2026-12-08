@@ -2,6 +2,7 @@
 
 import { Camera, Trash2 } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { removeAvatar, setAvatar } from "@/app/(employee)/profile/avatar-actions";
 
 const SIZE = 512;
@@ -40,8 +41,9 @@ export function AvatarEditor({ nickname, photoVersion }: { nickname: string; pho
       }
     });
   };
-  const onRemove = () => {
-    if (!window.confirm("ลบรูปโปรไฟล์?")) return;
+  const confirm = useConfirm();
+  const onRemove = async () => {
+    if (!(await confirm({ title: "ลบรูปโปรไฟล์?", confirmLabel: "ลบรูป", danger: true }))) return;
     setMessage("");
     start(async () => { const r = await removeAvatar(); if (r.error) setMessage(r.error); else setVersion(undefined); });
   };
