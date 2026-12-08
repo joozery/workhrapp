@@ -42,6 +42,10 @@ export type PayslipData = {
   sso: number; absentDeduction: number; earnings: PayslipLine[]; deductions: PayslipLine[];
   totalEarnings: number; totalDeductions: number; net: number;
 };
+export type PayrollAdjustmentDoc = {
+  _id: string; month: string; employee: string; commission: number; otherEarnings: number; otherDeductions: number;
+  bonus?: number; diligence?: number; tax?: number; absentDays?: number; note: string; updatedBy: string; updatedAt: string;
+};
 /** A closed month: frozen payslips. _id = YYYY-MM. */
 export type PayrollRunDoc = {
   _id: string; closedAt: string; closedBy: string;
@@ -96,6 +100,7 @@ export async function collections() {
     announcements: db.collection<AnnouncementDoc>("announcements"),
     dailyReports: db.collection<DailyReportDoc>("dailyReports"),
     runs: db.collection<PayrollRunDoc>("payrollRuns"),
+    adjustments: db.collection<PayrollAdjustmentDoc>("payrollAdjustments"),
     attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
     users: db.collection<DashboardUserDoc>("dashboardUsers"),
   };
