@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ClipboardList, FileText, Fingerprint, UserRound } from "lucide-react";
+import { ClipboardList, FileText, Fingerprint, ListChecks } from "lucide-react";
 
 const shortcuts = [
   { href: "/attendance", label: "เวลาเข้างาน", icon: Fingerprint, color: "purple" },
   { href: "/requests", label: "ลา / เบิก", icon: ClipboardList, color: "orange" },
   { href: "/documents", label: "เอกสาร", icon: FileText, color: "green" },
-  { href: "/profile", label: "โปรไฟล์", icon: UserRound, color: "blue" },
+  { href: "/tasks", label: "งานของฉัน", icon: ListChecks, color: "blue" },
 ];
 
 export function EmployeeShortcuts() {

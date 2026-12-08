@@ -28,6 +28,12 @@ export type RequestDoc = {
   decidedBy?: string; decidedAt?: string; decisionNote?: string;
   amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; otDate?: string; otHours?: number;
 };
+export type TaskStatus = "todo" | "doing" | "submitted" | "done";
+export type TaskDoc = {
+  _id: string; title: string; description: string; employee: string; assignedBy: string; priority: "low" | "normal" | "high" | "urgent"; dueDate: string;
+  status: TaskStatus; submitNote?: string; submittedAt?: string; reviewNote?: string; completedAt?: string; createdAt: string; updatedAt: string;
+};
+export type DailyReportDoc = { _id: string; employee: string; date: string; text: string; attachment?: { key: string; name: string; type: string; size: number }; createdAt: string; updatedAt: string };
 export type PayslipLine = { label: string; amount: number };
 export type PayslipData = {
   sso: number; absentDeduction: number; earnings: PayslipLine[]; deductions: PayslipLine[];
@@ -80,6 +86,8 @@ export async function collections() {
     holidays: db.collection<{ _id: string; name: string }>("holidays"), // company holidays, managed in the HR dashboard
     settings: db.collection<{ _id: string; [field: string]: unknown }>("settings"),
     requests: db.collection<RequestDoc>("requests"),
+    tasks: db.collection<TaskDoc>("tasks"),
+    dailyReports: db.collection<DailyReportDoc>("dailyReports"),
     runs: db.collection<PayrollRunDoc>("payrollRuns"),
     attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
   };
