@@ -5,6 +5,7 @@ import { MonthlyAttendanceSummary } from "@/components/employee-home/monthly-att
 import { PayrollSummaryCard } from "@/components/employee-home/payroll-summary-card";
 import { summarize, todayBangkok } from "@/lib/attendance";
 import { collections } from "@/lib/mongodb";
+import { PdpaConsent } from "./pdpa";
 import { requireEmployee } from "@/lib/current-employee";
 import { attendanceFor, closedSlips, currentMonth, shiftFor } from "@/lib/employee-data";
 
@@ -23,6 +24,7 @@ export default async function HomePage() {
         position={employee.position}
         branchName={employee.branch?.name ?? ""}
       />
+      {!employee.pdpaConsent && <PdpaConsent />}
       <TodayAttendanceCard shift={shift} />
       <EmployeeShortcuts />
       {news.length > 0 && (
