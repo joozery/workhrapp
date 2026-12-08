@@ -9,6 +9,7 @@ export default async function RequestsPage() {
   const me = await requireEmployee();
   const { leaves, requests } = await collections();
   const today = todayBangkok();
+  const advancePct = await (await collections()).settings.findOne({ _id: "work" }).then((d) => (typeof d?.advanceLimitPct === "number" ? d.advanceLimitPct : 50));
   const [quota, used] = await Promise.all([getLeaveQuota(), leaveUsed(me._id, today.slice(0, 4))]);
   const balances = (Object.keys(quota) as (keyof typeof quota)[]).map((type) => ({ type, quota: quota[type], used: used[type] }));
   const [leaveRows, advanceRows, otRows, fixRows] = await Promise.all([
@@ -23,7 +24,7 @@ export default async function RequestsPage() {
       <RequestsClient
         today={today}
         balances={balances}
-        salary={me.salary}
+        salary={Math.floor((me.salary * advancePct) / 100)}
         leaves={leaveRows.map((l) => ({ id: l._id, type: l.type, from: l.startDate, to: l.endDate, days: l.days, reason: l.reason, status: l.status, note: l.decisionNote }))}
         fixes={fixRows.map((o) => ({ id: o._id, date: o.fixDate ?? "", checkIn: o.fixIn ?? "", checkOut: o.fixOut ?? "", reason: o.note ?? "", status: o.status, decisionNote: o.decisionNote }))}
         overtimes={otRows.map((o) => ({ id: o._id, date: o.otDate ?? o.createdAt.slice(0, 10), hours: o.otHours ?? 0, reason: o.note ?? "", status: o.status, decisionNote: o.decisionNote }))}

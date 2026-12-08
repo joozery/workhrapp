@@ -65,7 +65,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, over
         <Tabs.Content value="advance">
           <Callout.Root my="3" size="1">
             <Callout.Icon><Info size={16} /></Callout.Icon>
-            <Callout.Text>ยอดที่อนุมัติจะถูกหักจากเงินเดือนงวดนี้อัตโนมัติ (เบิกได้ไม่เกิน {baht(salary)} บาท)</Callout.Text>
+            <Callout.Text>ยอดที่อนุมัติจะถูกหักจากเงินเดือนงวดนี้อัตโนมัติ (เบิกได้ไม่เกิน {baht(salary)} บาทต่อเดือน)</Callout.Text>
           </Callout.Root>
           <Dialog.Root open={advOpen} onOpenChange={(o) => { setAdvOpen(o); adv.clear(); }}>
             <Dialog.Trigger><Button className="w-full" size="3" mb="3"><Plus size={16} /> ขอเบิกเงิน</Button></Dialog.Trigger>
