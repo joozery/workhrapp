@@ -1,19 +1,29 @@
 import "server-only";
-import { monthRecords, todayBangkok } from "./attendance";
+import { monthRecords, SHIFT, todayBangkok } from "./attendance";
 import type { CurrentEmployee } from "./current-employee";
 import { collections, type PayslipData } from "./mongodb";
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** The employee's own shift if HR set one, else the company default from settings, else 08:30-17:30. */
+export async function shiftFor(employee: { shiftStart?: string; shiftEnd?: string }) {
+  const { settings } = await collections();
+  const doc = await settings.findOne({ _id: "work" });
+  const pick = (own: unknown, company: unknown, fallback: string) => (typeof own === "string" && HHMM.test(own) ? own : typeof company === "string" && HHMM.test(company) ? company : fallback);
+  return { start: pick(employee.shiftStart, doc?.shiftStart, SHIFT.start), end: pick(employee.shiftEnd, doc?.shiftEnd, SHIFT.end) };
+}
 
 export const currentMonth = () => todayBangkok().slice(0, 7);
 
 /** Attendance for one month, computed from real punches and approved leave. */
-export async function attendanceFor(employee: Pick<CurrentEmployee, "_id" | "dayOff" | "startDate">, ym: string) {
+export async function attendanceFor(employee: Pick<CurrentEmployee, "_id" | "dayOff" | "startDate" | "shiftStart" | "shiftEnd">, ym: string) {
   const { punches, leaves, holidays } = await collections();
+  const shift = await shiftFor(employee);
   const [punchRows, leaveRows, holidayRows] = await Promise.all([
     punches.find({ employee: employee._id, date: { $gte: `${ym}-01`, $lte: `${ym}-31` } }).toArray(),
     leaves.find({ employee: employee._id, status: "approved", startDate: { $lte: `${ym}-31` }, endDate: { $gte: `${ym}-01` } }).toArray(),
     holidays.find({ _id: { $gte: `${ym}-01`, $lte: `${ym}-31` } }).toArray(),
   ]);
-  return monthRecords(employee, ym, todayBangkok(), punchRows, leaveRows, new Set(holidayRows.map((h) => h._id)));
+  return monthRecords(employee, ym, todayBangkok(), punchRows, leaveRows, new Set(holidayRows.map((h) => h._id)), shift.start);
 }
 
 export type ClosedSlip = { month: string; closedAt: string; slip: PayslipData };

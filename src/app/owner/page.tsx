@@ -33,7 +33,7 @@ export default function OwnerTodayPage() {
 
         {notYet.length > 0 && (
           <Card mb="4" style={{ borderLeft: "4px solid var(--red-9)" }}>
-            <Text as="p" size="2" weight="bold" color="red">ยังไม่สแกนเข้างาน (เลยเวลา 08:30)</Text>
+            <Text as="p" size="2" weight="bold" color="red">ยังไม่สแกนเข้างาน (เลยเวลาเข้างาน)</Text>
             {notYet.map(({ e }) => (
               <Text as="p" size="2" key={e.id}>{e.firstName} ({e.nickname}) · {getBranch(e.branchId).name}</Text>
             ))}

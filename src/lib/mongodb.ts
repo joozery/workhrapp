@@ -11,7 +11,7 @@ export type ReadNoticeDoc = { employee: string; id: string };
 export type EmployeeDoc = {
   _id: string; code: string; prefix: string; firstName: string; lastName: string; nickname: string;
   position: string; branchId: string; startDate: string; salary: number; positionAllowance: number;
-  phone: string; dayOff: number; active: boolean;
+  phone: string; dayOff: number; active: boolean; shiftStart?: string; shiftEnd?: string;
   idCard?: string; bankName?: string; bankAccount?: string;
   passwordHash?: string; mustChangePassword?: boolean;
 };

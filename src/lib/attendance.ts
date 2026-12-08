@@ -30,6 +30,7 @@ export function monthRecords(
   punches: { date: string; checkIn: string; checkOut: string | null }[],
   leaves: Pick<LeaveDoc, "startDate" | "endDate">[],
   holidays: ReadonlySet<string> = new Set(),
+  shiftStart: string = SHIFT.start,
 ): DayRecord[] {
   const punchOf = new Map(punches.map((p) => [p.date, p]));
   const records: DayRecord[] = [];
@@ -40,7 +41,7 @@ export function monthRecords(
     const p = punchOf.get(date);
     if (p) {
       const checkIn = thaiWorkTime(p.checkIn);
-      const lateMinutes = Math.max(0, toMinutes(checkIn) - toMinutes(SHIFT.start));
+      const lateMinutes = Math.max(0, toMinutes(checkIn) - toMinutes(shiftStart));
       records.push({ date, status: lateMinutes > 0 ? "late" : "present", checkIn, checkOut: p.checkOut ? thaiWorkTime(p.checkOut) : undefined, lateMinutes });
     } else if (weekday(date) === employee.dayOff || holidays.has(date)) records.push({ date, status: "off", lateMinutes: 0 });
     else if (leaves.some((l) => l.startDate <= date && l.endDate >= date)) records.push({ date, status: "leave", lateMinutes: 0 });

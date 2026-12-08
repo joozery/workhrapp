@@ -3,14 +3,14 @@ import { EmployeeGreeting } from "@/components/employee-home/employee-greeting";
 import { TodayAttendanceCard } from "@/components/employee-home/today-attendance-card";
 import { MonthlyAttendanceSummary } from "@/components/employee-home/monthly-attendance-summary";
 import { PayrollSummaryCard } from "@/components/employee-home/payroll-summary-card";
-import { SHIFT, summarize, todayBangkok } from "@/lib/attendance";
+import { summarize, todayBangkok } from "@/lib/attendance";
 import { requireEmployee } from "@/lib/current-employee";
-import { attendanceFor, closedSlips, currentMonth } from "@/lib/employee-data";
+import { attendanceFor, closedSlips, currentMonth, shiftFor } from "@/lib/employee-data";
 
 export default async function HomePage() {
   const employee = await requireEmployee();
   const month = currentMonth();
-  const [records, slips] = await Promise.all([attendanceFor(employee, month), closedSlips(employee._id)]);
+  const [records, slips, shift] = await Promise.all([attendanceFor(employee, month), closedSlips(employee._id), shiftFor(employee)]);
 
   return (
     <main className="employee-home">
@@ -20,7 +20,7 @@ export default async function HomePage() {
         position={employee.position}
         branchName={employee.branch?.name ?? ""}
       />
-      <TodayAttendanceCard shift={SHIFT} />
+      <TodayAttendanceCard shift={shift} />
       <EmployeeShortcuts />
       <MonthlyAttendanceSummary month={month} attendance={summarize(records)} />
       <PayrollSummaryCard latest={slips[0]} />
