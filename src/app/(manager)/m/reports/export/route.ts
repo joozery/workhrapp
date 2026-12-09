@@ -1,6 +1,8 @@
 import { monthRecords, summarize, todayBangkok } from "@/lib/attendance";
 import { managerAudit } from "@/lib/audit";
+import { apiManager } from "@/lib/api-auth";
 import { canSeePay, getCurrentManager } from "@/lib/current-manager";
+import { type NextRequest } from "next/server";
 import { thaiWorkTime } from "@/lib/format";
 import { collections } from "@/lib/mongodb";
 import { SAFE, fullName } from "@/lib/manager-data";
@@ -12,8 +14,9 @@ const KIND = { advance: "เบิกเงินล่วงหน้า", slip
 const lastDay = (ym: string) => `${ym}-${String(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate()).padStart(2, "0")}`;
 
 /** Monthly Excel report for HR / executives: ?month=YYYY-MM[&type=all|attendance|daily|leave|requests|payroll]. */
-export async function GET(request: Request) {
-  const me = await getCurrentManager();
+export async function GET(request: NextRequest) {
+  // Web: manager cookie. Flutter app: `Authorization: Bearer` manager token.
+  const me = (await getCurrentManager()) ?? (request.headers.has("authorization") ? await apiManager(request) : undefined);
   if (!me) return new Response("unauthorized", { status: 401 });
   const sp = new URL(request.url).searchParams;
   const month = sp.get("month") ?? todayBangkok().slice(0, 7);

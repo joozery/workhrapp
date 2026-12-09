@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { managerAudit } from "@/lib/audit";
 import { requireManager } from "@/lib/current-manager";
-import { collections, type LeaveType } from "@/lib/mongodb";
+import { collections } from "@/lib/mongodb";
 import { saveLeaveQuotaAs, saveWorkSettingsAs } from "@/lib/manager-settings-ops";
 import { saveEmployeeAs, createAdvanceForAs, createLeaveForAs, createTaskAs } from "@/lib/manager-create";
 

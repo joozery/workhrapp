@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const purpose = String(b.purpose ?? "").trim().slice(0, 200);
     if (purpose.length < 2) return fail("กรุณาระบุวัตถุประสงค์");
     if (await requests.countDocuments({ employee: me._id, kind: "certificate", certKind: b.certKind, status: "pending" })) return fail("มีคำขอหนังสือประเภทนี้รออนุมัติอยู่แล้ว");
-    await requests.insertOne({ ...base, kind: "certificate", certKind: b.certKind, purpose });
+    await requests.insertOne({ ...base, kind: "certificate", certKind: b.certKind, purpose, docBranchId: me.branchId });
     await appAudit(me, "app.certificate");
   } else if (b.kind === "slip") {
     const month = String(b.month ?? "");
