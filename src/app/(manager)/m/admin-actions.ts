@@ -1,5 +1,6 @@
 "use server";
 
+import { resetEmployeePasswordAs } from "@/lib/manager-create";
 import { revalidatePath } from "next/cache";
 import { managerAudit } from "@/lib/audit";
 import { requireManager } from "@/lib/current-manager";
@@ -76,14 +77,9 @@ export async function deleteUser(id: string): Promise<string> {
 
 export async function resetEmployeePassword(f: FormData): Promise<string> {
   const me = await requireManager();
-  const id = text(f, "id"), password = String(f.get("password") ?? "");
-  if (password.length < 8) return "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร";
-  const { employees } = await collections();
-  const r = await employees.updateOne({ _id: id }, { $set: { passwordHash: hashPassword(password), mustChangePassword: true } });
-  if (!r.matchedCount) return "ไม่พบพนักงาน";
-  await managerAudit(me, "employee.resetPassword", id, "แอปมือถือ");
-  refresh();
-  return "";
+  const r = await resetEmployeePasswordAs(me, text(f, "id"), String(f.get("password") ?? ""));
+  if (!r) refresh();
+  return r;
 }
 
 /** Bank transfer slip for an approved cash advance; the employee can open it in the app. */

@@ -1,21 +1,16 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { managerAudit } from "@/lib/audit";
-import { weekday, addDays } from "@/lib/attendance";
 import { requireManager } from "@/lib/current-manager";
-import { collections, isDuplicateKey, type EmployeeDoc, type LeaveDoc, type LeaveType, type RequestDoc } from "@/lib/mongodb";
-import { createAdvanceForAs, createLeaveForAs, createTaskAs } from "@/lib/manager-create";
-import { hashPassword } from "@/lib/password";
+import { collections, type LeaveType } from "@/lib/mongodb";
+import { saveEmployeeAs, createAdvanceForAs, createLeaveForAs, createTaskAs } from "@/lib/manager-create";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const isTime = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const refresh = () => revalidatePath("/m", "layout");
-const rid = (p: string) => `${p}${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
 const LEAVE: Record<LeaveType, string> = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" };
-const QUOTA: Record<LeaveType, number> = { annual: 6, sick: 30, personal: 3, other: 0 };
 
 /** All actions return an error message, or "" on success. */
 export async function createTask(f: FormData): Promise<string> {
@@ -60,47 +55,11 @@ export async function deleteHoliday(date: string): Promise<string> {
   return "";
 }
 
-type Fields = Omit<EmployeeDoc, "_id" | "code" | "active" | "passwordHash">;
-function parseEmployee(f: FormData): { error: string; fields?: undefined } | { error?: undefined; fields: Fields } {
-  const prefix = text(f, "prefix"), firstName = text(f, "firstName"), lastName = text(f, "lastName"), position = text(f, "position");
-  const salary = Number(text(f, "salary")), allowance = Number(text(f, "positionAllowance") || 0), dayOff = Number(text(f, "dayOff"));
-  const startDate = text(f, "startDate"), shiftStart = text(f, "shiftStart"), shiftEnd = text(f, "shiftEnd");
-  if (!prefix || !firstName || !lastName) return { error: "กรุณาระบุคำนำหน้า ชื่อ และนามสกุล" };
-  if (!position) return { error: "กรุณาระบุตำแหน่ง" };
-  if (!isDate(startDate)) return { error: "กรุณาเลือกวันเริ่มงาน" };
-  if (!Number.isFinite(salary) || salary < 0 || !Number.isFinite(allowance) || allowance < 0) return { error: "เงินเดือนหรือค่าตำแหน่งไม่ถูกต้อง" };
-  if (!Number.isInteger(dayOff) || dayOff < 0 || dayOff > 6) return { error: "วันหยุดประจำสัปดาห์ไม่ถูกต้อง" };
-  if ((shiftStart && !isTime(shiftStart)) || (shiftEnd && !isTime(shiftEnd))) return { error: "เวลาทำงานไม่ถูกต้อง" };
-  const fields = { prefix, firstName, lastName, nickname: text(f, "nickname"), position, branchId: text(f, "branchId"), startDate, salary, positionAllowance: allowance, phone: text(f, "phone").slice(0, 30), dayOff, ...(shiftStart && shiftEnd ? { shiftStart, shiftEnd } : {}) };
-  return { fields };
-}
-
 export async function saveEmployee(f: FormData): Promise<string> {
   const me = await requireManager();
-  const id = text(f, "id");
-  const parsed = parseEmployee(f);
-  if (parsed.error !== undefined) return parsed.error;
-  const { employees, branches } = await collections();
-  if (!(await branches.findOne({ _id: parsed.fields.branchId }))) return "กรุณาเลือกสาขา";
-  if (id) {
-    const unset = parsed.fields.shiftStart ? {} : { shiftStart: "", shiftEnd: "" };
-    const r = await employees.updateOne({ _id: id }, { $set: { ...parsed.fields, active: f.get("active") === "on" }, ...(Object.keys(unset).length ? { $unset: unset } : {}) } as never);
-    if (!r.matchedCount) return "ไม่พบพนักงาน";
-    await managerAudit(me, "employee.update", id, "แอปมือถือ");
-  } else {
-    const code = text(f, "code").toUpperCase(), password = String(f.get("password") ?? "");
-    if (!/^[A-Z0-9-]{3,20}$/.test(code)) return "รหัสพนักงานไม่ถูกต้อง (ใช้ A-Z, 0-9 และ - เท่านั้น)";
-    if (password.length < 8) return "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร";
-    try {
-      await employees.insertOne({ _id: `e${Date.now().toString(36)}`, code, active: true, ...parsed.fields, passwordHash: hashPassword(password), mustChangePassword: true } as EmployeeDoc);
-    } catch (e) {
-      if (isDuplicateKey(e)) return `รหัส ${code} ถูกใช้แล้ว`;
-      throw e;
-    }
-    await managerAudit(me, "employee.create", code, "แอปมือถือ");
-  }
-  refresh();
-  return "";
+  const r = await saveEmployeeAs(me, f);
+  if (!r) refresh();
+  return r;
 }
 
 export async function saveWorkSettings(f: FormData): Promise<string> {
