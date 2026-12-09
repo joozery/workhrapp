@@ -4,7 +4,7 @@ import { requireManager } from "@/lib/current-manager";
 import { collections } from "@/lib/mongodb";
 import { saveBranch } from "../../admin-actions";
 
-export const metadata = { title: "สาขา | Work HR" };
+export const metadata = { title: "สาขา | THR" };
 export const instant = false;
 
 export default async function Branches() {

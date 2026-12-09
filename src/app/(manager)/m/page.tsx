@@ -8,7 +8,7 @@ import { thaiDate } from "@/lib/format";
 import { collections } from "@/lib/mongodb";
 import { addDays, dayBoard, fullName, pendingCounts } from "@/lib/manager-data";
 
-export const metadata = { title: "ภาพรวม | Work HR" };
+export const metadata = { title: "ภาพรวม | THR" };
 export const instant = false;
 
 export default async function ManagerHome() {

@@ -4,7 +4,7 @@ import { StaffAvatar } from "@/components/staff-avatar";
 import { requireManager } from "@/lib/current-manager";
 import { activeStaff, fullName } from "@/lib/manager-data";
 
-export const metadata = { title: "พนักงาน | Work HR" };
+export const metadata = { title: "พนักงาน | THR" };
 export const instant = false;
 
 export default async function Employees({ searchParams }: { searchParams: Promise<{ q?: string; branch?: string }> }) {

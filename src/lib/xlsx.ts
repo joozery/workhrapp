@@ -21,7 +21,7 @@ function addSheet(wb: ExcelJS.Workbook, { name, columns, rows }: Sheet) {
 /** .xlsx download with one or more sheets: bold frozen header row with filter, sensible widths, #,##0.00 for money columns. */
 export async function xlsxWorkbookResponse(filename: string, sheets: Sheet[]) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Tyre Space HR";
+  wb.creator = "THR";
   for (const sheet of sheets) addSheet(wb, sheet);
   const buffer = await wb.xlsx.writeBuffer();
   return new Response(buffer as ArrayBuffer, {

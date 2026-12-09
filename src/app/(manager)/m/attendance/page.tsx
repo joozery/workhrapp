@@ -7,7 +7,7 @@ import { requireManager } from "@/lib/current-manager";
 import { thaiDate } from "@/lib/format";
 import { addDays, dayBoard, fullName, todayBangkok } from "@/lib/manager-data";
 
-export const metadata = { title: "ลงเวลา | Work HR" };
+export const metadata = { title: "ลงเวลา | THR" };
 export const instant = false;
 
 const FILTERS = [["all", "ทั้งหมด"], ["present", "ตรงเวลา"], ["late", "มาสาย"], ["absent", "ไม่พบการสแกน"], ["leave", "ลา"], ["off", "วันหยุด"]] as const;

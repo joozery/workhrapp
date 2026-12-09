@@ -5,7 +5,7 @@ import { collections } from "@/lib/mongodb";
 import { saveLeaveQuota, saveWorkSettings } from "../manage-actions";
 import { savePermissions } from "../admin-actions";
 
-export const metadata = { title: "ตั้งค่า | Work HR" };
+export const metadata = { title: "ตั้งค่า | THR" };
 export const instant = false;
 
 const QUOTA = { annual: 6, sick: 30, personal: 3, other: 0 } as const;

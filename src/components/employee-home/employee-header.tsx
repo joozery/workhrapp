@@ -11,7 +11,7 @@ export function EmployeeHeader() {
 
   return (
     <header className="employee-header">
-      <Link href="/home" aria-label="หน้าหลัก Tyre Space HR">
+      <Link href="/home" aria-label="หน้าหลัก THR">
         <WooBrand inverse />
       </Link>
       <Link

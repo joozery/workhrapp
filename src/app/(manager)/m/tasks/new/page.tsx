@@ -4,7 +4,7 @@ import { requireManager } from "@/lib/current-manager";
 import { activeStaff, fullName, todayBangkok } from "@/lib/manager-data";
 import { createTask } from "../../manage-actions";
 
-export const metadata = { title: "มอบหมายงาน | Work HR" };
+export const metadata = { title: "มอบหมายงาน | THR" };
 export const instant = false;
 
 export default async function NewTask() {

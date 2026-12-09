@@ -4,7 +4,7 @@ import { requireManager } from "@/lib/current-manager";
 import { activeStaff, fullName, todayBangkok } from "@/lib/manager-data";
 import { createAdvanceFor, createLeaveFor } from "../../manage-actions";
 
-export const metadata = { title: "บันทึกแทนพนักงาน | Work HR" };
+export const metadata = { title: "บันทึกแทนพนักงาน | THR" };
 export const instant = false;
 
 export default async function NewOnBehalf({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {

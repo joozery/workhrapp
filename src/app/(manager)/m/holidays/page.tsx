@@ -3,7 +3,7 @@ import { requireManager } from "@/lib/current-manager";
 import { collections } from "@/lib/mongodb";
 import { todayBangkok } from "@/lib/attendance";
 
-export const metadata = { title: "วันหยุดบริษัท | Work HR" };
+export const metadata = { title: "วันหยุดบริษัท | THR" };
 export const instant = false;
 
 export default async function Holidays() {

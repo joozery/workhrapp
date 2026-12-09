@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
     if (!employee) return error("กรุณาเข้าสู่ระบบอีกครั้ง", 401);
     const options = ceremony === "register"
       ? await generateRegistrationOptions({
-          rpName: "Work HR",
+          rpName: "THR",
           rpID,
           userID: new TextEncoder().encode(employee._id),
           userName: employee.code,

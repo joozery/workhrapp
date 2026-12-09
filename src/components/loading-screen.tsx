@@ -9,7 +9,7 @@ export function LoadingScreen({ document = false }: { document?: boolean }) {
       <div className="app-loading-art">
         <Image src="/work-hr-loading-monochrome.webp" alt="" width={240} height={240} unoptimized />
       </div>
-      <p>{document ? "กำลังโหลดสลิปเงินเดือน…" : "กำลังโหลด Work HR…"}</p>
+      <p>{document ? "กำลังโหลดสลิปเงินเดือน…" : "กำลังโหลด THR…"}</p>
       <span className="app-loading-track" aria-hidden="true" />
     </div>
   );

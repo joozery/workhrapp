@@ -13,9 +13,9 @@ const notoThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "Work HR",
+  title: "THR",
   description: "ระบบบริหารงานบุคคล",
-  appleWebApp: { capable: true, title: "Work HR", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "THR", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

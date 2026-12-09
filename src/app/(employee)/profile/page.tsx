@@ -10,7 +10,7 @@ import { collections } from "@/lib/mongodb";
 import { tenure, tenureText } from "@/lib/tenure";
 import "./profile.css";
 
-export const metadata = { title: "ข้อมูลของฉัน | Work HR" };
+export const metadata = { title: "ข้อมูลของฉัน | THR" };
 
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
 export const instant = false;

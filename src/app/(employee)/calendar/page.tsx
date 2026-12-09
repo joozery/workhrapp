@@ -6,7 +6,7 @@ import { attendanceFor } from "@/lib/employee-data";
 import { thaiDate, thaiMonth } from "@/lib/format";
 import { collections } from "@/lib/mongodb";
 
-export const metadata = { title: "ปฏิทิน | Work HR" };
+export const metadata = { title: "ปฏิทิน | THR" };
 
 const shiftMonth = (ym: string, n: number) => {
   const [y, m] = ym.split("-").map(Number);

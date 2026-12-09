@@ -2,7 +2,7 @@ import { AnnouncementManager } from "@/components/announcement-manager";
 import { requireManager } from "@/lib/current-manager";
 import { collections } from "@/lib/mongodb";
 
-export const metadata = { title: "ข่าวสาร | Work HR" };
+export const metadata = { title: "ข่าวสาร | THR" };
 export const instant = false;
 
 export default async function Announcements() {

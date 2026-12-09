@@ -4,7 +4,7 @@ import { requireEmployee } from "@/lib/current-employee";
 import { collections } from "@/lib/mongodb";
 import { TasksClient } from "./tasks-client";
 
-export const metadata = { title: "งานของฉัน | Work HR" };
+export const metadata = { title: "งานของฉัน | THR" };
 
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
 export const instant = false;

@@ -3,7 +3,7 @@ import { Banknote, CalendarHeart, ChevronRight, ClipboardList, Megaphone, Scroll
 import { LogoutManager } from "@/components/logout-manager";
 import { requireManager } from "@/lib/current-manager";
 
-export const metadata = { title: "เพิ่มเติม | Work HR" };
+export const metadata = { title: "เพิ่มเติม | THR" };
 export const instant = false;
 
 const ITEMS = [

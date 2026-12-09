@@ -1,10 +1,10 @@
-export const metadata = { title: "นโยบายความเป็นส่วนตัว | Tyre Space HR", description: "Privacy Policy ของแอป Tyre Space HR" };
+export const metadata = { title: "นโยบายความเป็นส่วนตัว | THR", description: "Privacy Policy ของแอป THR" };
 
 const UPDATED = "8 ธันวาคม 2569";
 
 const sections: { title: string; body: string[] }[] = [
   { title: "1. ผู้ให้บริการและขอบเขต", body: [
-    "แอป Tyre Space HR (“แอป”) จัดทำโดย Tyre Space (“บริษัท”) เพื่อใช้บริหารงานบุคคลภายในบริษัทเท่านั้น สำหรับพนักงาน ฝ่ายบุคคล (HR) และผู้บริหาร ไม่เปิดให้บุคคลทั่วไปสมัครใช้งาน",
+    "แอป THR (“แอป”) จัดทำโดย Tyre Space (“บริษัท”) เพื่อใช้บริหารงานบุคคลภายในบริษัทเท่านั้น สำหรับพนักงาน ฝ่ายบุคคล (HR) และผู้บริหาร ไม่เปิดให้บุคคลทั่วไปสมัครใช้งาน",
     "นโยบายนี้อธิบายว่าบริษัทเก็บ ใช้ และคุ้มครองข้อมูลส่วนบุคคลของคุณอย่างไร ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)" ] },
   { title: "2. ข้อมูลที่เราเก็บ", body: [
     "• ข้อมูลประจำตัวและการจ้างงาน: ชื่อ-นามสกุล รหัสพนักงาน ตำแหน่ง สาขา วันที่เริ่มงาน เบอร์โทรศัพท์ รูปโปรไฟล์ เลขบัตรประชาชน",
@@ -37,7 +37,7 @@ export default function Privacy() {
   return (
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px 64px", lineHeight: 1.75, color: "#1a1a1a" }}>
       <h1 style={{ fontSize: 28, margin: 0 }}>นโยบายความเป็นส่วนตัว</h1>
-      <p style={{ color: "#666", margin: "4px 0 24px" }}>Privacy Policy · แอป Tyre Space HR · ปรับปรุงล่าสุด {UPDATED}</p>
+      <p style={{ color: "#666", margin: "4px 0 24px" }}>Privacy Policy · แอป THR · ปรับปรุงล่าสุด {UPDATED}</p>
       {sections.map((s) => (
         <section key={s.title} style={{ marginBottom: 20 }}>
           <h2 style={{ fontSize: 18, margin: "0 0 6px" }}>{s.title}</h2>
@@ -46,7 +46,7 @@ export default function Privacy() {
       ))}
       <section lang="en" style={{ marginTop: 32, paddingTop: 16, borderTop: "1px solid #ddd", color: "#444", fontSize: 14 }}>
         <h2 style={{ fontSize: 16 }}>Summary (English)</h2>
-        <p>Tyre Space HR is an internal HR app for the employees, HR staff and executives of Tyre Space. We collect identity and employment data, payroll and bank details, attendance (from fingerprint scanners), leave and task records, and a device push token. We do not collect GPS location and do not use data for advertising or sell it. Data is processed by our infrastructure providers (MongoDB Atlas, Cloudflare R2, Vercel, Apple APNs and Google Firebase Cloud Messaging) on our instructions. Employees may request access, correction or deletion of their data, or deletion of their account, by contacting the company&apos;s HR department. Accounts are created by HR only.</p>
+        <p>THR is an internal HR app for the employees, HR staff and executives of Tyre Space. We collect identity and employment data, payroll and bank details, attendance (from fingerprint scanners), leave and task records, and a device push token. We do not collect GPS location and do not use data for advertising or sell it. Data is processed by our infrastructure providers (MongoDB Atlas, Cloudflare R2, Vercel, Apple APNs and Google Firebase Cloud Messaging) on our instructions. Employees may request access, correction or deletion of their data, or deletion of their account, by contacting the company&apos;s HR department. Accounts are created by HR only.</p>
       </section>
     </main>
   );

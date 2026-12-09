@@ -6,7 +6,7 @@ import { requireManager } from "@/lib/current-manager";
 import { collections } from "@/lib/mongodb";
 import { saveUser } from "../../admin-actions";
 
-export const metadata = { title: "ผู้ใช้ Dashboard | Work HR" };
+export const metadata = { title: "ผู้ใช้ Dashboard | THR" };
 export const instant = false;
 
 export default async function Users() {

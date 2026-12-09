@@ -17,7 +17,7 @@ export function EmployeeGreeting({ date, firstName, position, branchName }: Empl
   return (
     <section className="employee-hero" aria-labelledby="employee-greeting">
       <div className="employee-hero-photo">
-        <Image src="/tyre-space-team.webp" alt="" fill sizes="115px" />
+        <Image src="/thr-team.webp" alt="" fill sizes="115px" />
       </div>
       <div className="employee-hero-copy">
         <Text as="p" size="2" color="gray">{thaiDate(activity?.today ?? date)}</Text>

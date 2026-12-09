@@ -9,7 +9,7 @@ import { collections } from "@/lib/mongodb";
 import { fullName, pendingCounts, SAFE } from "@/lib/manager-data";
 import { decideLeave, decideRequest, reviewTask } from "../actions";
 
-export const metadata = { title: "อนุมัติ | Work HR" };
+export const metadata = { title: "อนุมัติ | THR" };
 export const instant = false;
 
 const LEAVE = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" } as const;

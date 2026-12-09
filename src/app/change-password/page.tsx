@@ -4,7 +4,7 @@ import { WooBrand } from "@/components/woo-brand";
 import { requireEmployee } from "@/lib/current-employee";
 import { ChangePasswordForm } from "./change-password-form";
 
-export const metadata = { title: "เปลี่ยนรหัสผ่าน | Work HR" };
+export const metadata = { title: "เปลี่ยนรหัสผ่าน | THR" };
 
 export default async function ChangePasswordPage() {
   const me = await requireEmployee({ allowPasswordChange: true });

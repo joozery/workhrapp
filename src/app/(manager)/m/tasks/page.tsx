@@ -6,7 +6,7 @@ import { collections, type TaskStatus } from "@/lib/mongodb";
 import { fullName, SAFE } from "@/lib/manager-data";
 import { todayBangkok } from "@/lib/attendance";
 
-export const metadata = { title: "งาน | Work HR" };
+export const metadata = { title: "งาน | THR" };
 export const instant = false;
 
 const STATUS: Record<TaskStatus, { label: string; color: "gray" | "blue" | "amber" | "green" }> = { todo: { label: "รอเริ่ม", color: "gray" }, doing: { label: "กำลังทำ", color: "blue" }, submitted: { label: "รอตรวจ", color: "amber" }, done: { label: "เสร็จแล้ว", color: "green" } };

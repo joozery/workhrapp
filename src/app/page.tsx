@@ -6,7 +6,7 @@ import { getCurrentManager } from "@/lib/current-manager";
 import { WooBrand } from "@/components/woo-brand";
 import { getCurrentEmployee } from "@/lib/current-employee";
 
-export const metadata = { title: "เข้าสู่ระบบ | Work HR" };
+export const metadata = { title: "เข้าสู่ระบบ | THR" };
 
 export default async function LoginPage() {
   // Already signed in (e.g. reopening the app): go straight to the app.

@@ -13,7 +13,7 @@ export default async function ManagerLayout({ children }: { children: ReactNode 
   return (
     <div className="employee-app manager-app">
       <header className="employee-header">
-        <Link href="/m" aria-label="ภาพรวม Tyre Space HR"><WooBrand inverse /></Link>
+        <Link href="/m" aria-label="ภาพรวม THR"><WooBrand inverse /></Link>
         <span className="m-role">{ROLE[me.role]} · {me.name}</span>
       </header>
       {children}

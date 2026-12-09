@@ -29,7 +29,7 @@ export function LoginEntry({ children }: { children: ReactNode }) {
             transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
           >
             <Image
-              src="/tyre-space-team.webp"
+              src="/thr-team.webp"
               alt=""
               fill
               sizes="100vw"

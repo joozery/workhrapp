@@ -26,7 +26,7 @@ export const DEFAULT_DOCS: DocSettings = {
       body: `${P1}\nปัจจุบันได้รับเงินเดือนเดือนละ {salary} บาท{allowanceText} รวมรายได้ประจำเดือนละ **{income} บาท ({incomeText})** ไม่รวมค่าคอมมิชชั่นซึ่งผันแปรตามยอดขาย\n${P3}`,
     },
   },
-  slip: { title: "ใบแจ้งเงินเดือน (Pay Slip)", footer: "เอกสารนี้ออกโดยระบบ Work HR", receiverLabel: "ผู้รับเงิน", payerLabel: "ผู้จ่ายเงิน" },
+  slip: { title: "ใบแจ้งเงินเดือน (Pay Slip)", footer: "เอกสารนี้ออกโดยระบบ THR", receiverLabel: "ผู้รับเงิน", payerLabel: "ผู้จ่ายเงิน" },
 };
 
 const str = (v: unknown, fallback: string, max: number) => (typeof v === "string" && v.trim() ? v.slice(0, max) : fallback);

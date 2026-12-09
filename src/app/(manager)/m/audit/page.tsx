@@ -3,7 +3,7 @@ import { AUDIT_ACTIONS } from "@/lib/audit-labels";
 import { requireManager } from "@/lib/current-manager";
 import { mongo } from "@/lib/mongodb";
 
-export const metadata = { title: "ประวัติการใช้งาน | Work HR" };
+export const metadata = { title: "ประวัติการใช้งาน | THR" };
 export const instant = false;
 
 type Log = { _id: string; at: string; userName: string; action: string; target?: string; detail?: string };

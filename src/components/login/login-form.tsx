@@ -21,7 +21,7 @@ export function LoginForm() {
         <button type="button" role="tab" aria-selected={!manager} onClick={() => setMode("employee")}>พนักงาน</button>
         <button type="button" role="tab" aria-selected={manager} onClick={() => setMode("manager")}>HR / ผู้บริหาร</button>
       </div>
-      <p>{manager ? "ใช้บัญชีเดียวกับ HR Dashboard" : "เข้าสู่บัญชีพนักงาน Work HR"}</p>
+      <p>{manager ? "ใช้บัญชีเดียวกับ HR Dashboard" : "เข้าสู่บัญชีพนักงาน THR"}</p>
 
       <form key={mode} className="login-form" action={manager ? mgrAction : empAction} aria-busy={pending}>
         <label>

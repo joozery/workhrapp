@@ -5,7 +5,7 @@ import { canSeePay, requireManager } from "@/lib/current-manager";
 import { activeStaff } from "@/lib/manager-data";
 import { saveEmployee } from "../../manage-actions";
 
-export const metadata = { title: "เพิ่มพนักงาน | Work HR" };
+export const metadata = { title: "เพิ่มพนักงาน | THR" };
 export const instant = false;
 
 export default async function NewEmployee() {

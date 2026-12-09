@@ -4,7 +4,7 @@ import { todayBangkok } from "@/lib/attendance";
 import { canSeePay, requireManager } from "@/lib/current-manager";
 import { thaiMonth } from "@/lib/format";
 
-export const metadata = { title: "รายงาน Excel | Work HR" };
+export const metadata = { title: "รายงาน Excel | THR" };
 export const instant = false;
 
 const shift = (ym: string, by: number) => { const [y, m] = ym.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + by, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };

@@ -5,7 +5,7 @@ import { requireManager } from "@/lib/current-manager";
 import { getDocSettings } from "@/lib/doc-settings-db";
 import { saveDocuments } from "./actions";
 
-export const metadata = { title: "เอกสาร/หัวกระดาษ | Work HR" };
+export const metadata = { title: "เอกสาร/หัวกระดาษ | THR" };
 export const instant = false;
 
 export default async function Documents() {

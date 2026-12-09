@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Tyre Space HR</string>
-    <string name="title_activity_main">Tyre Space HR</string>
+    <string name="app_name">THR</string>
+    <string name="title_activity_main">THR</string>
     <string name="package_name">com.tyrespace.hr</string>
     <string name="custom_url_scheme">com.tyrespace.hr</string>
 </resources>

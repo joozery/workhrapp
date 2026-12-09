@@ -7,7 +7,7 @@ const serverUrl = process.env.CAP_SERVER_URL ?? "https://workhrapp.vercel.app";
 
 const config: CapacitorConfig = {
   appId: "com.tyrespace.hr",
-  appName: "Tyre Space HR",
+  appName: "THR",
   // Shown only if the site can't be reached.
   webDir: "capacitor-www",
   server: {

@@ -9,7 +9,7 @@ import { Field } from "@/components/m-form";
 import { saveEmployee } from "../../../manage-actions";
 import { resetEmployeePassword } from "../../../admin-actions";
 
-export const metadata = { title: "แก้ไขพนักงาน | Work HR" };
+export const metadata = { title: "แก้ไขพนักงาน | THR" };
 export const instant = false;
 
 export default async function EditEmployee({ params }: { params: Promise<{ id: string }> }) {
