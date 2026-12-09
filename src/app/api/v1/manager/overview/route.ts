@@ -1,0 +1,32 @@
+import { type NextRequest } from "next/server";
+import { apiManager, fail, ok } from "@/lib/api-auth";
+import { collections } from "@/lib/mongodb";
+import { addDays, dayBoard, fullName, pendingCounts } from "@/lib/manager-data";
+import { todayBangkok } from "@/lib/attendance";
+
+/** GET → today's attendance summary, pending counts, 7-day scan rate, people to follow up, latest news (same numbers as /m). */
+export async function GET(request: NextRequest) {
+  const me = await apiManager(request);
+  if (!me) return fail("กรุณาเข้าสู่ระบบใหม่", 401);
+  const { rows, today, holiday } = await dayBoard(todayBangkok());
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const week = await Promise.all(days.map(async (d) => {
+    const w = (await dayBoard(d)).rows.filter((r) => r.status !== "off");
+    return { date: d, pct: w.length ? Math.round((w.filter((r) => r.checkIn).length / w.length) * 100) : 0, off: w.length === 0 };
+  }));
+  const { announcements } = await collections();
+  const news = await announcements.find({}).sort({ createdAt: -1 }).limit(2).toArray();
+
+  const working = rows.filter((r) => r.status !== "off");
+  const late = rows.filter((r) => r.status === "late");
+  const missing = working.filter((r) => !r.checkIn && r.status === "absent");
+  return ok({
+    name: me.name, role: me.role, today, holiday: holiday ?? null,
+    scanned: working.filter((r) => r.checkIn).length, working: working.length,
+    late: late.length, missing: missing.length, leave: rows.filter((r) => r.status === "leave").length,
+    pending: await pendingCounts(),
+    week,
+    followUp: [...late, ...missing].slice(0, 5).map((r) => ({ id: r.employee._id, name: fullName(r.employee), branch: r.branch?.name ?? "", checkIn: r.checkIn ?? null, status: r.status === "late" ? "late" : "missing" })),
+    news: news.map((a) => ({ id: a._id, title: a.title, body: a.body.slice(0, 110) })),
+  });
+}
