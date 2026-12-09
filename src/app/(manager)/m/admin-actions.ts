@@ -1,5 +1,6 @@
 "use server";
 
+import { savePermissionsAs } from "@/lib/manager-settings-ops";
 import { resetEmployeePasswordAs } from "@/lib/manager-create";
 import { revalidatePath } from "next/cache";
 import { managerAudit } from "@/lib/audit";
@@ -31,13 +32,9 @@ export async function saveBranch(f: FormData): Promise<string> {
 
 /** Executives only: whether HR sees pay figures. */
 export async function savePermissions(f: FormData): Promise<string> {
-  const me = await requireManager();
-  if (me.role !== "executive") return "เฉพาะผู้บริหารเท่านั้น";
-  const { settings } = await collections();
-  await settings.updateOne({ _id: "permissions" }, { $set: { hrSeesSalary: f.get("hrSeesSalary") === "on" } }, { upsert: true });
-  await managerAudit(me, "settings.permissions", undefined, "แอปมือถือ");
-  refresh();
-  return "";
+  const r = await savePermissionsAs(await requireManager(), f.get("hrSeesSalary") === "on");
+  if (!r) refresh();
+  return r;
 }
 
 export async function saveUser(f: FormData): Promise<string> {
