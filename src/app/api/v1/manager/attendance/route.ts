@@ -11,6 +11,6 @@ export async function GET(request: NextRequest) {
   const { rows, holiday } = await dayBoard(date);
   return ok({
     date, today, holiday: holiday ?? null,
-    rows: rows.map((r) => ({ id: r.employee._id, name: fullName(r.employee), branch: r.branch?.name ?? "", status: r.status, checkIn: r.checkIn ?? null, checkOut: r.checkOut ?? null, lateMinutes: r.lateMinutes })),
+    rows: rows.map((r) => ({ id: r.employee._id, ini: (r.employee.nickname || r.employee.firstName), photo: Boolean(r.employee.photo), name: fullName(r.employee), branch: r.branch?.name ?? "", status: r.status, checkIn: r.checkIn ?? null, checkOut: r.checkOut ?? null, lateMinutes: r.lateMinutes })),
   });
 }

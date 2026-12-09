@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     late: late.length, missing: missing.length, leave: rows.filter((r) => r.status === "leave").length,
     pending: await pendingCounts(),
     week,
-    followUp: [...late, ...missing].slice(0, 5).map((r) => ({ id: r.employee._id, name: fullName(r.employee), branch: r.branch?.name ?? "", checkIn: r.checkIn ?? null, status: r.status === "late" ? "late" : "missing" })),
+    followUp: [...late, ...missing].slice(0, 5).map((r) => ({ id: r.employee._id, ini: (r.employee.nickname || r.employee.firstName), photo: Boolean(r.employee.photo), name: fullName(r.employee), branch: r.branch?.name ?? "", checkIn: r.checkIn ?? null, status: r.status === "late" ? "late" : "missing" })),
     news: news.map((a) => ({ id: a._id, title: a.title, body: a.body.slice(0, 110) })),
   });
 }
