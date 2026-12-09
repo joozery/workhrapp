@@ -10,7 +10,7 @@ export function WooBrand({ inverse = false }: WooBrandProps) {
       <Image
         src={inverse ? "/thr-logo-inverse.svg" : "/thr-logo.svg"}
         alt="THR"
-        width={194}
+        width={182}
         height={64}
         className="woo-brand-logo"
         unoptimized
