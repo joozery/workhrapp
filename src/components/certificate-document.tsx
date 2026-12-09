@@ -5,14 +5,15 @@ import { fillTemplate } from "@/lib/doc-template";
 import { baht, bahtText, thaiDate } from "@/lib/format";
 import { tenure, tenureText } from "@/lib/tenure";
 
-type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary"; docs: DocSettings };
+type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; since: string; kind: "work" | "salary"; docs: DocSettings; assetRequestId: string };
 
-export function CertificateDocument({ employee: e, idCard, workedDays, since, kind, docs }: Props) {
+export function CertificateDocument({ employee: e, idCard, workedDays, since, kind, docs, assetRequestId }: Props) {
   const today = todayBangkok();
   const t = tenure(e.startDate, today);
   const income = e.salary + e.positionAllowance;
   const { company, signer } = docs;
   const text = docs.certificate[kind];
+  const assetQuery = `?request=${encodeURIComponent(assetRequestId)}`;
   const paragraphs = fillTemplate(text.body, {
     name: `${e.prefix}${e.firstName} ${e.lastName}`,
     idCard: maskIdCard(idCard),
@@ -33,7 +34,7 @@ export function CertificateDocument({ employee: e, idCard, workedDays, since, ki
   return (
     <article className="a4 certificate-document" aria-labelledby="certificate-title">
       <header className="certificate-issuer">
-        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/logo" alt="" className="doc-logo" style={{ display: "block", margin: "0 auto 10px", height: 64, width: "auto", maxWidth: 220, objectFit: "contain" }} />}
+        {docs.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/print-asset/logo${assetQuery}`} alt="" className="doc-logo" style={{ display: "block", margin: "0 auto 10px", height: 64, width: "auto", maxWidth: 220, objectFit: "contain" }} />}
         <div className="certificate-company">{company.name}</div>
         <div className="certificate-address">{company.address}</div>
         {(company.taxId || company.phone) && (
@@ -48,7 +49,7 @@ export function CertificateDocument({ employee: e, idCard, workedDays, since, ki
       ))}
 
       <div className="certificate-signature">
-        {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/print-asset/signature" alt="" className="doc-signature" style={{ display: "block", margin: "0 auto -18px", height: 56, width: "auto", maxWidth: 180, objectFit: "contain" }} />}
+        {signer.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/print-asset/signature${assetQuery}`} alt="" className="doc-signature" style={{ display: "block", margin: "0 auto -18px", height: 56, width: "auto", maxWidth: 180, objectFit: "contain" }} />}
         ........................................<br />({signer.name})<br />{signer.title}
       </div>
     </article>

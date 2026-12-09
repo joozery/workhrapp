@@ -10,6 +10,15 @@ import { deleteFile, uploadFile, type StoredFile } from "@/lib/storage";
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const raw = (f: FormData, k: string) => String(f.get(k) ?? "").replace(/\r\n/g, "\n").trim();
 
+async function deleteUnreferenced(files: (StoredFile | undefined)[]) {
+  const { settings } = await collections();
+  for (const file of files) {
+    if (!file) continue;
+    const used = await settings.countDocuments({ $or: [{ "logo.key": file.key }, { "signer.image.key": file.key }] });
+    if (!used) await deleteFile(file.key).catch(() => undefined);
+  }
+}
+
 export async function saveDocuments(f: FormData): Promise<string> {
   const me = await requireManager();
   const companyName = text(f, "companyName"), signerName = text(f, "signerName");
@@ -42,7 +51,7 @@ export async function saveDocuments(f: FormData): Promise<string> {
     updatedAt: new Date().toISOString(), updatedBy: me.id,
   };
   await (await collections()).settings.updateOne({ _id: "documents" }, { $set: doc }, { upsert: true });
-  for (const t of [logo.trash, sig.trash]) if (t) await deleteFile(t.key).catch(() => undefined);
+  await deleteUnreferenced([logo.trash, sig.trash]);
   await managerAudit(me, "settings.documents", undefined, "แอปมือถือ");
   revalidatePath("/m/documents");
   return "";
@@ -53,7 +62,7 @@ export async function resetDocuments(): Promise<string> {
   const me = await requireManager();
   const current = await getDocSettings();
   await (await collections()).settings.deleteOne({ _id: "documents" });
-  for (const t of [current.logo, current.signer.image]) if (t) await deleteFile(t.key).catch(() => undefined);
+  await deleteUnreferenced([current.logo, current.signer.image]);
   await managerAudit(me, "settings.documents", undefined, "คืนค่าเริ่มต้น · แอปมือถือ");
   revalidatePath("/m/documents");
   return "";

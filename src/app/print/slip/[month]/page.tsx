@@ -27,5 +27,5 @@ async function SlipContent({ params }: Pick<PageProps<"/print/slip/[month]">, "p
       </div>
     );
   }
-  return <SlipDocument employee={me} month={month} slip={slip.slip} docs={await getDocSettings()} />;
+  return <SlipDocument employee={me} month={month} slip={slip.slip} docs={await getDocSettings(me.branchId)} />;
 }

@@ -16,7 +16,7 @@ export type DocRequest = {
 
 const CERT_LABEL = { work: "หนังสือรับรองการทำงาน", salary: "หนังสือรับรองเงินเดือน" };
 
-export function DocumentsClient({ months, requestable, requests }: { months: string[]; requestable: string[]; requests: DocRequest[] }) {
+export function DocumentsClient({ months, requestable, requests, branchName, certificateTitles }: { months: string[]; requestable: string[]; requests: DocRequest[]; branchName: string; certificateTitles: { work: string; salary: string } }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, start] = useTransition();
@@ -43,12 +43,13 @@ export function DocumentsClient({ months, requestable, requests }: { months: str
           <Dialog.Trigger><Button variant="soft" className="flex-1"><Award size={16} /> ขอหนังสือรับรอง</Button></Dialog.Trigger>
           <Dialog.Content maxWidth="420px">
             <Dialog.Title>ขอหนังสือรับรอง</Dialog.Title>
+            {branchName && <Dialog.Description size="2" color="gray" mb="3">แบบเอกสารจะเลือกตามสาขา {branchName}</Dialog.Description>}
             <Flex direction="column" gap="3">
               <Select.Root value={kind} onValueChange={(v) => setKind(v as "work" | "salary")}>
                 <Select.Trigger />
                 <Select.Content>
-                  <Select.Item value="work">{CERT_LABEL.work} (อายุงาน วันทำงาน)</Select.Item>
-                  <Select.Item value="salary">{CERT_LABEL.salary}</Select.Item>
+                  <Select.Item value="work">{certificateTitles.work}</Select.Item>
+                  <Select.Item value="salary">{certificateTitles.salary}</Select.Item>
                 </Select.Content>
               </Select.Root>
               <TextField.Root placeholder="นำไปใช้เพื่อ เช่น ยื่นกู้ธนาคาร" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
@@ -81,7 +82,7 @@ export function DocumentsClient({ months, requestable, requests }: { months: str
           <Flex direction="column" gap="2" mb="4">
             {requests.map((r) => {
               const title = r.type === "slip" ? `สลิป ${thaiMonth(r.month)}` : CERT_LABEL[r.kind];
-              const href = r.type === "certificate" ? `/print/certificate/${r.kind}` : r.type === "slip" ? `/print/slip/${r.month}` : null;
+              const href = r.type === "certificate" ? `/print/certificate/${r.kind}?request=${encodeURIComponent(r.id)}` : r.type === "slip" ? `/print/slip/${r.month}` : null;
               return (
                 <Card key={r.id}>
                   <Flex justify="between" align="center" gap="2">

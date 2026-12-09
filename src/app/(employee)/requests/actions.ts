@@ -89,7 +89,7 @@ export async function submitCertificate(input: { certKind: string; purpose: stri
   if (purpose.length < 2) return fail("กรุณาระบุวัตถุประสงค์");
   const { requests } = await collections();
   if (await requests.countDocuments({ employee: me._id, kind: "certificate", certKind: input.certKind, status: "pending" })) return fail("มีคำขอหนังสือประเภทนี้รออนุมัติอยู่แล้ว");
-  await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "certificate", status: "pending", createdAt: new Date().toISOString(), certKind: input.certKind, purpose });
+  await requests.insertOne({ _id: newId("rq"), employee: me._id, kind: "certificate", status: "pending", createdAt: new Date().toISOString(), certKind: input.certKind, purpose, docBranchId: me.branchId });
   revalidatePath("/documents");
   await appAudit(me, "app.certificate");
   return { ok: true };

@@ -27,7 +27,7 @@ export type LeaveDoc = {
 export type RequestDoc = {
   _id: string; employee: string; kind: "advance" | "slip" | "certificate" | "punch"; status: DecisionStatus; createdAt: string;
   decidedBy?: string; decidedAt?: string; decisionNote?: string;
-  amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; fixDate?: string; fixIn?: string; fixOut?: string; proof?: { key: string; name: string; type: string; size: number };
+  amount?: number; note?: string; month?: string; certKind?: "work" | "salary"; purpose?: string; docBranchId?: string; fixDate?: string; fixIn?: string; fixOut?: string; proof?: { key: string; name: string; type: string; size: number };
 };
 export type AnnouncementDoc = { _id: string; title: string; body: string; createdBy: string; createdAt: string };
 export type PushTokenDoc = { _id: string; employee: string; platform: "ios" | "android"; updatedAt: string };

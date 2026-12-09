@@ -14,6 +14,8 @@ export type DocSettings = {
   slip: { title: string; footer: string; receiverLabel: string; payerLabel: string };
 };
 
+export const documentSettingsId = (branchId?: string) => branchId ? `documents:branch:${branchId}` : "documents";
+
 const P1 = "หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า **{name}** เลขประจำตัวประชาชน {idCard} เป็นพนักงานของ{company} ตำแหน่ง **{position}** สังกัด{branch} ตั้งแต่วันที่ {startDate} จนถึงปัจจุบัน รวมอายุงาน **{tenure}** โดยตั้งแต่วันที่ {since} ถึงปัจจุบัน ได้มาปฏิบัติงานจริงรวม {workedDays} วัน";
 const P3 = "ให้ไว้ ณ วันที่ {today} เพื่อใช้เป็นหลักฐานประกอบตามความประสงค์ของพนักงาน";
 export const DEFAULT_DOCS: DocSettings = {
@@ -37,8 +39,8 @@ const file = (v: unknown): StoredFile | undefined => {
 };
 
 /** Merge whatever is stored over the defaults, field by field, so a half-filled or old document never breaks a page. */
-export function mergeDocSettings(raw: Record<string, unknown> | null | undefined): DocSettings {
-  const d = DEFAULT_DOCS;
+export function mergeDocSettings(raw: Record<string, unknown> | null | undefined, fallback: DocSettings = DEFAULT_DOCS): DocSettings {
+  const d = fallback;
   const o = (k: string) => (raw?.[k] ?? {}) as Record<string, unknown>;
   const cert = (k: "work" | "salary"): CertText => {
     const c = ((o("certificate")[k] ?? {}) as Record<string, unknown>);
@@ -46,8 +48,8 @@ export function mergeDocSettings(raw: Record<string, unknown> | null | undefined
   };
   return {
     company: { name: str(o("company").name, d.company.name, 160), address: optStr(o("company").address, d.company.address, 400), taxId: optStr(o("company").taxId, d.company.taxId, 40), phone: optStr(o("company").phone, d.company.phone, 40) },
-    logo: file(raw?.logo),
-    signer: { name: str(o("signer").name, d.signer.name, 120), title: optStr(o("signer").title, d.signer.title, 120), image: file(o("signer").image) },
+    logo: raw && "logo" in raw ? file(raw.logo) : d.logo,
+    signer: { name: str(o("signer").name, d.signer.name, 120), title: optStr(o("signer").title, d.signer.title, 120), image: "image" in o("signer") ? file(o("signer").image) : d.signer.image },
     certificate: { work: cert("work"), salary: cert("salary") },
     slip: { title: str(o("slip").title, d.slip.title, 120), footer: optStr(o("slip").footer, d.slip.footer, 300), receiverLabel: str(o("slip").receiverLabel, d.slip.receiverLabel, 60), payerLabel: str(o("slip").payerLabel, d.slip.payerLabel, 60) },
   };

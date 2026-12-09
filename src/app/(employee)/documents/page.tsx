@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/page-header";
 import { requireEmployee } from "@/lib/current-employee";
 import { visibleSlips } from "@/lib/employee-data";
 import { collections } from "@/lib/mongodb";
+import { getDocSettings } from "@/lib/doc-settings-db";
 import { DocumentsClient, type DocRequest } from "./documents-client";
 
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
@@ -10,9 +11,10 @@ export const instant = false;
 export default async function DocumentsPage() {
   const me = await requireEmployee();
   const { requests } = await collections();
-  const [slips, rows] = await Promise.all([
+  const [slips, rows, docs] = await Promise.all([
     visibleSlips(me._id),
     requests.find({ employee: me._id, kind: { $in: ["slip", "certificate"] } }).sort({ createdAt: -1 }).limit(50).toArray(),
+    getDocSettings(me.branchId),
   ]);
   const initial: DocRequest[] = rows.map((r) => ({
     id: r._id, status: r.status, createdAt: r.createdAt.slice(0, 10), note: r.decisionNote,
@@ -28,7 +30,7 @@ export default async function DocumentsPage() {
   return (
     <>
       <PageHeader title="เอกสารของฉัน" subtitle="สลิปเงินเดือน และหนังสือรับรอง" />
-      <DocumentsClient months={slips.map((s) => s.month)} requestable={requestable} requests={initial} />
+      <DocumentsClient months={slips.map((s) => s.month)} requestable={requestable} requests={initial} branchName={me.branch?.name ?? ""} certificateTitles={{ work: docs.certificate.work.title, salary: docs.certificate.salary.title }} />
     </>
   );
 }
