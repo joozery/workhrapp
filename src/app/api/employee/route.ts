@@ -9,7 +9,8 @@ import {
 } from "@/lib/employee-activity-store";
 import { collections, isDuplicateKey } from "@/lib/mongodb";
 import { thaiWorkDate } from "@/lib/format";
-import type { EmployeeActivity, EmployeeNotice } from "@/lib/employee-activity-types";
+import type { EmployeeActivity } from "@/lib/employee-activity-types";
+import { noticesFor } from "@/lib/employee-notices";
 
 function webOrigin(request: NextRequest) {
   const origin = new URL(process.env.WORK_HR_ORIGIN || request.url);
@@ -21,45 +22,6 @@ async function credentialsFor(employee: string, rp: string) {
   const { passkeys } = await collections();
   const docs = await passkeys.find({ employee, rp }).toArray();
   return docs.map(({ _id, key, counter }) => ({ id: _id, key, counter }));
-}
-
-async function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
-  const { leaves, requests, announcements } = await collections();
-  const news = await announcements.find({}).sort({ createdAt: -1 }).limit(10).toArray();
-  const [decidedLeaves, decidedRequests] = await Promise.all([
-    leaves.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
-    requests.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
-  ]);
-  const REQUEST_TITLE = { advance: "คำขอเบิกเงินล่วงหน้า", slip: "คำขอสลิปย้อนหลัง", certificate: "คำขอหนังสือรับรอง", punch: "คำขอแก้ไขเวลาลงเวลา" } as const;
-  const verdict = (status: string) => (status === "approved" ? "ได้รับอนุมัติ" : "ไม่ได้รับอนุมัติ");
-  const notices: Omit<EmployeeNotice, "read">[] = [
-    ...decidedLeaves.map(leave => ({
-      id: `lv-${leave._id}-${leave.status}`,
-      title: `ใบลา${verdict(leave.status)}`,
-      timestamp: leave.decidedAt ?? leave.createdAt,
-      href: "/requests",
-    })),
-    ...decidedRequests.map(request => ({
-      id: `rq-${request._id}-${request.status}`,
-      title: `${REQUEST_TITLE[request.kind]}${verdict(request.status)}`,
-      timestamp: request.decidedAt ?? request.createdAt,
-      href: request.kind === "advance" ? "/requests" : "/documents",
-    })),
-  ];
-
-  for (const a of news) notices.push({ id: `an-${a._id}`, title: `ข่าวสาร: ${a.title}`, timestamp: a.createdAt, href: "/home" });
-
-  for (const punch of punches) {
-    notices.push({ id: `in-${punch.date}`, title: "บันทึกเวลาเข้างานแล้ว", timestamp: punch.checkIn, href: "/attendance" });
-    if (punch.checkOut) {
-      notices.push({ id: `out-${punch.date}`, title: "บันทึกเวลาออกงานแล้ว", timestamp: punch.checkOut, href: "/attendance" });
-    }
-  }
-
-  const { readNotices } = await collections();
-  const read = new Set((await readNotices.find({ employee }).toArray()).map(row => row.id));
-  return notices.toSorted((a, b) => b.timestamp.localeCompare(a.timestamp))
-    .map(notice => ({ ...notice, read: read.has(notice.id) }));
 }
 
 async function state(employee?: string, rp?: string): Promise<EmployeeActivity> {

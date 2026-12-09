@@ -4,6 +4,7 @@ import { addDays, todayBangkok, workingDays } from "@/lib/attendance";
 import { appAudit } from "@/lib/audit";
 import { getLeaveQuota, leaveUsed } from "@/lib/leave-quota";
 import { collections, type LeaveType } from "@/lib/mongodb";
+import { uploadFile, type StoredFile } from "@/lib/storage";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TYPES: LeaveType[] = ["annual", "sick", "personal", "other"];
@@ -28,7 +29,12 @@ export async function POST(request: NextRequest) {
   const me = await apiEmployee(request);
   if (!me) return fail("unauthorized", 401);
   if (me.mustChangePassword) return fail("กรุณาเปลี่ยนรหัสผ่านก่อน", 403);
-  const b = await request.json().catch(() => ({}));
+  // JSON, or multipart/form-data when a medical certificate (JPG/PNG/WebP/PDF, ≤4 MB) is attached as `file`.
+  let b: Record<string, unknown> = {}, file: File | undefined;
+  if ((request.headers.get("content-type") ?? "").startsWith("multipart/")) {
+    const form = await request.formData().catch(() => undefined);
+    if (form) { b = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")); const f = form.get("file"); if (f instanceof File && f.size > 0) file = f; }
+  } else b = await request.json().catch(() => ({}));
   const type = String(b.type ?? ""), startDate = String(b.startDate ?? ""), endDate = String(b.endDate ?? "");
   const reason = String(b.reason ?? "").trim().slice(0, 300);
   if (!TYPES.includes(type as LeaveType)) return fail("ประเภทการลาไม่ถูกต้อง");
@@ -50,7 +56,9 @@ export async function POST(request: NextRequest) {
   }
   if ((await leaves.find({ employee: me._id, status: { $in: ["pending", "approved"] }, endDate: { $gte: startDate }, startDate: { $lte: endDate } }).limit(1).toArray()).length) return fail("มีใบลาที่ทับซ้อนกับช่วงนี้อยู่แล้ว");
   if ((await leaves.countDocuments({ employee: me._id, status: "pending" })) >= 5) return fail("มีใบลารออนุมัติหลายรายการแล้ว");
-  await leaves.insertOne({ _id: `lv-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, employee: me._id, type: type as LeaveType, startDate, endDate, days, reason, status: "pending", createdAt: new Date().toISOString() });
+  let attachment: StoredFile | undefined;
+  if (file) { try { attachment = await uploadFile(`leave/${me._id}`, file); } catch (e) { return fail(e instanceof Error ? e.message : "อัปโหลดไฟล์ไม่สำเร็จ"); } }
+  await leaves.insertOne({ _id: `lv-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, employee: me._id, type: type as LeaveType, startDate, endDate, days, reason, status: "pending", createdAt: new Date().toISOString(), ...(attachment ? { attachment } : {}) });
   await appAudit(me, "app.leave");
   return ok({ ok: true, days });
 }
