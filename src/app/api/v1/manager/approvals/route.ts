@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     rows = r.map((l) => ({ id: l._id, who: name(l.employee), type: l.type, days: l.days, startDate: l.startDate, endDate: l.endDate, reason: l.reason, status: l.status, decisionNote: l.decisionNote, attachment: Boolean(l.attachment) }));
   } else if (tab === "requests") {
     const r = await requests.find(done ? { status: { $ne: "pending" } } : { status: "pending" }).sort({ createdAt: -1 }).limit(30).toArray();
-    rows = r.map((x) => ({ id: x._id, who: name(x.employee), kind: x.kind, status: x.status, amount: x.amount, month: x.month, certKind: x.certKind, fixDate: x.fixDate, fixIn: x.fixIn, fixOut: x.fixOut, note: x.note || x.purpose, decisionNote: x.decisionNote }));
+    rows = r.map((x) => ({ id: x._id, who: name(x.employee), kind: x.kind, status: x.status, amount: x.amount, month: x.month, certKind: x.certKind, fixDate: x.fixDate, fixIn: x.fixIn, fixOut: x.fixOut, note: x.note || x.purpose, decisionNote: x.decisionNote, proof: Boolean(x.proof) }));
   } else {
     const r = await tasks.find(done ? { status: "done" } : { status: "submitted" }).sort({ updatedAt: -1 }).limit(30).toArray();
     rows = r.map((t) => ({ id: t._id, who: name(t.employee), title: t.title, dueDate: t.dueDate, status: t.status, submitNote: t.submitNote, reviewNote: t.reviewNote }));
