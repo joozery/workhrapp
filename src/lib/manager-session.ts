@@ -9,10 +9,10 @@ const sign = (payload: string, secret: string) => createHmac("sha256", secret).u
 const tagOf = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
 
 /** Stateless signed cookie for HR / executive accounts. The "mgr." prefix keeps it from ever validating as an employee cookie. */
-export function createManagerSession(userId: string, passwordHash: string) {
+export function createManagerSession(userId: string, passwordHash: string, ttlSeconds = MANAGER_TTL) {
   const secret = sessionSecret();
   if (!secret) throw new Error("WORK_HR_SESSION_SECRET is not set");
-  const payload = Buffer.from(JSON.stringify({ u: userId, t: tagOf(passwordHash), x: Date.now() + MANAGER_TTL * 1000, n: randomBytes(6).toString("base64url") })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ u: userId, t: tagOf(passwordHash), x: Date.now() + ttlSeconds * 1000, n: randomBytes(6).toString("base64url") })).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;
 }
 
