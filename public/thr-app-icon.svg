@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="THR">
   <rect width="512" height="512" rx="108" fill="#111111"/>
-  <path d="M48 146h132v40h-46v180H94V186H48z" fill="#FFDB00"/>
-  <path d="M198 146h39v80h65v-80h39v220h-39V266h-65v100h-39z" fill="#FFFFFF"/>
-  <path d="M359 146h51c35 0 54 23 54 59 0 26-12 45-34 54l37 107h-45l-33-99h-8v99h-22zm22 40v48h24c13 0 20-8 20-24 0-16-7-24-20-24z" fill="#FFFFFF" fill-rule="evenodd"/>
+  <text x="256" y="313" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="196" font-weight="800" textLength="366" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">THR</text>
+  <rect x="75" y="338" width="362" height="22" rx="11" fill="#FFDB00"/>
 </svg>

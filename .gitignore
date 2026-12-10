@@ -48,3 +48,8 @@ next-env.d.ts
 /.work-hr/
 *.sqlite
 *.sqlite-*
+
+# local screenshots / bug captures
+/public/bug/
+/public/Simulator Screenshot*.png
+/public/ภาพถ่ายหน้าจอ*.png
