@@ -18,6 +18,10 @@ export async function GET(request: NextRequest) {
       shiftStart: typeof work?.shiftStart === "string" ? work.shiftStart : "08:30",
       shiftEnd: typeof work?.shiftEnd === "string" ? work.shiftEnd : "17:30",
       advanceLimitPct: typeof work?.advanceLimitPct === "number" ? work.advanceLimitPct : 50,
+      latePenalty: typeof work?.latePenalty === "number" ? work.latePenalty : 0,
+      lateGraceMinutes: typeof work?.lateGraceMinutes === "number" ? work.lateGraceMinutes : 0,
+      lateFreeCount: typeof work?.lateFreeCount === "number" ? work.lateFreeCount : 0,
+      lateAlert: typeof work?.lateAlert === "number" ? work.lateAlert : 3,
     },
     leaveQuota: { annual: q("annual"), sick: q("sick"), personal: q("personal"), other: q("other") },
     ...(me.role === "executive" ? { hrSeesSalary: (perm as { hrSeesSalary?: boolean } | null)?.hrSeesSalary !== false } : {}),
@@ -33,11 +37,11 @@ export async function POST(request: NextRequest) {
   let error: string;
   if (b.section === "work") {
     const f = new FormData();
-    for (const k of ["shiftStart", "shiftEnd", "advanceLimitPct"]) f.set(k, String(b[k] ?? ""));
+    for (const k of ["shiftStart", "shiftEnd", "advanceLimitPct", "latePenalty", "lateGraceMinutes", "lateFreeCount", "lateAlert"]) if (b[k] !== undefined) f.set(k, String(b[k]));
     error = await saveWorkSettingsAs(me, f, via);
   } else if (b.section === "leaveQuota") {
     const f = new FormData();
-    for (const k of ["annual", "sick", "personal", "other"]) f.set(k, String(b[k] ?? ""));
+    for (const k of ["annual", "sick", "personal", "other"]) if (b[k] !== undefined) f.set(k, String(b[k]));
     error = await saveLeaveQuotaAs(me, f, via);
   } else if (b.section === "permissions") error = await savePermissionsAs(me, b.hrSeesSalary === true, via);
   else return fail("ข้อมูลไม่ถูกต้อง");

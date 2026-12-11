@@ -32,7 +32,7 @@ export default async function NewOnBehalf({ searchParams }: { searchParams: Prom
       ) : (
         <MForm key="leave" action={createLeaveFor} done="/m/approvals?tab=leave" submitLabel="บันทึกใบลา" confirm={{ title: "บันทึกใบลาแทนพนักงาน?", description: "ระบบจะเช็กสิทธิ์วันลาและวันซ้อนก่อนบันทึก" }}>
           {who}
-          <Field label="ประเภทการลา"><select name="type" defaultValue="personal"><option value="annual">ลาพักร้อน</option><option value="sick">ลาป่วย</option><option value="personal">ลากิจ</option><option value="other">ลาอื่นๆ</option></select></Field>
+          <Field label="ประเภทการลา"><select name="type" defaultValue="personal"><option value="sick">ลาป่วย</option><option value="personal">ลากิจ</option><option value="other">ลาอื่นๆ</option></select></Field>
           <div className="m-row2"><Field label="ตั้งแต่"><input type="date" name="startDate" defaultValue={today} required /></Field><Field label="ถึง"><input type="date" name="endDate" defaultValue={today} required /></Field></div>
           <Field label="เหตุผล"><input name="reason" maxLength={300} /></Field>
           <label className="m-check"><input type="checkbox" name="approveNow" />อนุมัติทันที</label>

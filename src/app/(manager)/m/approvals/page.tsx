@@ -56,6 +56,7 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
             </div>
             <div style={{ fontSize: 14 }}>{thaiDate(l.startDate)}{l.endDate !== l.startDate ? ` – ${thaiDate(l.endDate)}` : ""}</div>
             {l.reason && <div className="m-meta">เหตุผล: {l.reason}</div>}
+            {l.attachment && <div className="m-meta"><a href={`/m/file?kind=leave&id=${encodeURIComponent(l._id)}`} target="_blank" rel="noreferrer">📎 ดูไฟล์แนบ: {l.attachment.name}</a></div>}
             {l.decisionNote && <div className="m-meta">หมายเหตุ: {l.decisionNote}</div>}
             {l.status === "pending" && <DecisionButtons id={l._id} decide={decideLeave} approveTitle={`อนุมัติ${LEAVE[l.type]} ${l.days} วัน?`} approveHint="ระบบจะเช็กสิทธิ์วันลาก่อนอนุมัติ พนักงานจะเห็นผลทันที" />}
           </div>
@@ -84,6 +85,7 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
           <div key={t._id} className="m-card">
             <div><div className="m-name" style={{ whiteSpace: "normal" }}>{t.title}</div><div className="m-meta">{fullName(who.get(t.employee))} · กำหนด {thaiDate(t.dueDate)}</div></div>
             {t.submitNote && <div className="m-meta">พนักงานแจ้ง: {t.submitNote}</div>}
+            {t.submitFiles?.map((f, i) => <div key={f.key} className="m-meta"><a href={`/m/file?kind=task&id=${encodeURIComponent(t._id)}&n=${i}`} target="_blank" rel="noreferrer">📎 {f.name}</a></div>)}
             {t.reviewNote && <div className="m-meta">ผลตรวจ: {t.reviewNote}</div>}
             {t.status === "submitted" && <DecisionButtons id={t._id} decide={reviewTask} approveLabel="ผ่าน" rejectLabel="ส่งกลับ" approveTitle="ตรวจผ่านและปิดงาน?" approveHint="งานจะถูกปิดเป็นเสร็จแล้ว" />}
             {t.status === "done" && <Badge color="green" variant="soft">เสร็จแล้ว</Badge>}

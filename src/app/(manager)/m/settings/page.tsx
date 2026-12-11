@@ -8,8 +8,8 @@ import { savePermissions } from "../admin-actions";
 export const metadata = { title: "ตั้งค่า | THR" };
 export const instant = false;
 
-const QUOTA = { annual: 6, sick: 30, personal: 3, other: 0 } as const;
-const LABEL = { annual: "ลาพักร้อน", sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" } as const;
+const QUOTA = { sick: 30, personal: 3, other: 0 } as const; // annual (vacation) leave is retired
+const LABEL = { sick: "ลาป่วย", personal: "ลากิจ", other: "ลาอื่นๆ" } as const;
 
 export default async function Settings() {
   const me = await requireManager();
@@ -28,6 +28,11 @@ export default async function Settings() {
             <Field label="ออกงาน"><input type="time" name="shiftEnd" defaultValue={typeof work?.shiftEnd === "string" ? work.shiftEnd : "17:30"} required /></Field>
           </div>
           <Field label="วงเงินเบิกล่วงหน้า (% ของเงินเดือน)"><input type="number" name="advanceLimitPct" min={0} max={100} defaultValue={typeof work?.advanceLimitPct === "number" ? work.advanceLimitPct : 50} required /></Field>
+          <Field label="ค่าปรับมาสาย (บาท/ครั้ง, 0 = ไม่ปรับ)"><input type="number" name="latePenalty" min={0} max={100000} step="0.01" defaultValue={typeof work?.latePenalty === "number" ? work.latePenalty : 0} /></Field>
+          <div className="m-row2">
+            <Field label="ผ่อนผัน: สายไม่เกิน (นาที)"><input type="number" name="lateGraceMinutes" min={0} max={120} defaultValue={typeof work?.lateGraceMinutes === "number" ? work.lateGraceMinutes : 0} /></Field>
+            <Field label="ไม่ปรับ N ครั้งแรก/เดือน"><input type="number" name="lateFreeCount" min={0} max={31} defaultValue={typeof work?.lateFreeCount === "number" ? work.lateFreeCount : 0} /></Field>
+          </div>
         </MForm>
       </div>
       <div className="m-card">

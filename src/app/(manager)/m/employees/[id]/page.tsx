@@ -62,7 +62,7 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
 
       <div className="m-card">
         <strong>วันลาที่ใช้ไปปีนี้</strong>
-        <dl className="m-kv"><dt>ลาพักร้อน</dt><dd>{used("annual")} วัน</dd><dt>ลาป่วย</dt><dd>{used("sick")} วัน</dd><dt>ลากิจ</dt><dd>{used("personal")} วัน</dd><dt>ลาอื่นๆ</dt><dd>{used("other")} วัน</dd></dl>
+        <dl className="m-kv"><dt>ลาป่วย</dt><dd>{used("sick")} วัน</dd><dt>ลากิจ</dt><dd>{used("personal")} วัน</dd><dt>ลาอื่นๆ</dt><dd>{used("other")} วัน</dd></dl>
       </div>
 
       {taskRows.length > 0 && (

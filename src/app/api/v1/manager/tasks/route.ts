@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const who = new Map(staff.map((e) => [e._id, e]));
   return ok({
     today: todayBangkok(),
-    rows: rows.map((t) => ({ id: t._id, title: t.title, description: t.description, who: fullName(who.get(t.employee)), status: t.status, priority: t.priority, dueDate: t.dueDate })),
+    rows: rows.map((t) => ({ id: t._id, title: t.title, description: t.description, who: fullName(who.get(t.employee)), status: t.status, priority: t.priority, dueDate: t.dueDate, submitNote: t.submitNote, files: (t.submitFiles ?? []).map((f) => ({ name: f.name, type: f.type })) })),
   });
 }
 
