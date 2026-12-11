@@ -5,7 +5,7 @@ import { collections, type BranchDoc, type EmployeeDoc } from "./mongodb";
 
 export type StaffRef = Pick<EmployeeDoc, "_id" | "code" | "prefix" | "firstName" | "lastName" | "nickname" | "position" | "branchId" | "dayOff" | "active"> & { photo?: EmployeeDoc["photo"]; shiftStart?: string };
 export const fullName = (e?: { prefix: string; firstName: string; lastName: string }) => (e ? `${e.prefix}${e.firstName} ${e.lastName}` : "ไม่พบพนักงาน");
-export const SAFE = { passwordHash: 0, idCard: 0, bankAccount: 0, bankName: 0 } as const;
+export const SAFE = { passwordHash: 0, idCard: 0, bankAccount: 0, bankName: 0, documents: 0 } as const;
 
 export async function activeStaff() {
   const { employees, branches } = await collections();

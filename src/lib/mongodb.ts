@@ -13,9 +13,18 @@ export type EmployeeDoc = {
   position: string; branchId: string; startDate: string; salary: number; positionAllowance: number; diligenceAllowance?: number;
   phone: string; dayOff: number; active: boolean; shiftStart?: string; shiftEnd?: string; pdpaConsent?: { version: string; at: string };
   idCard?: string; bankName?: string; bankAccount?: string;
+  department?: string; emergencyName?: string; emergencyPhone?: string; emergencyRelation?: string;
+  documents?: EmployeeFileDoc[]; // HR-only files (contract, ID copy, ...)
   passwordHash?: string; mustChangePassword?: boolean;
   photo?: { key: string; name: string; type: string; size: number }; // profile photo in the bucket; the employee or HR can change it
 };
+export const EMPLOYEE_DOC_KINDS = { contract: "สัญญาจ้าง", idcopy: "สำเนาบัตรประชาชน/ทะเบียนบ้าน", certificate: "วุฒิการศึกษา/ใบรับรอง", other: "อื่นๆ" } as const;
+export const RECORD_KINDS = { appraisal: "ประเมินผลงาน", warning: "ใบเตือน", salary: "ปรับเงินเดือน", status: "สถานะ", note: "บันทึกทั่วไป" } as const;
+export type RecordKind = keyof typeof RECORD_KINDS;
+type FileRefDoc = { key: string; name: string; type: string; size: number };
+export type EmployeeFileDoc = { id: string; kind: keyof typeof EMPLOYEE_DOC_KINDS; title: string; file: FileRefDoc; uploadedAt: string; uploadedBy: string };
+export type EmployeeRecordDoc = { _id: string; employee: string; kind: RecordKind; date: string; text: string; score?: number; by: string; createdAt: string };
+export type AiReportDoc = { _id: string; kind: "perf" | "payroll"; text: string; provider: string; model: string; createdAt: string; createdBy: string };
 export type BranchDoc = { _id: string; name: string; commissionRate: number };
 export type LeaveType = "annual" | "sick" | "personal" | "other";
 export type DecisionStatus = "pending" | "approved" | "rejected";
@@ -103,6 +112,8 @@ export async function collections() {
     adjustments: db.collection<PayrollAdjustmentDoc>("payrollAdjustments"),
     attempts: db.collection<LoginAttemptDoc>("employeeLoginAttempts"),
     users: db.collection<DashboardUserDoc>("dashboardUsers"),
+    employeeRecords: db.collection<EmployeeRecordDoc>("employeeRecords"),
+    aiReports: db.collection<AiReportDoc>("aiReports"),
   };
 }
 

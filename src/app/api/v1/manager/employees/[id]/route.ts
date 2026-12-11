@@ -34,6 +34,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     id, name: fullName(e), code: e.code, position: e.position, branch: branch?.name ?? "", active: e.active,
     ini: (e.nickname || e.firstName), photo: Boolean(e.photo),
     summary: summarize(records),
+    emergency: e.emergencyName ? { name: e.emergencyName, phone: e.emergencyPhone ?? "", relation: e.emergencyRelation ?? "" } : null,
+    pdpaConsent: e.pdpaConsent?.at ?? null, department: e.department ?? "", me: { role: me.role },
     startDate: e.startDate, tenure: tenureText(tenure(e.startDate, today)), phone: e.phone ?? "", shiftStart, shiftEnd,
     ...(seesPay ? { salary: e.salary, positionAllowance: e.positionAllowance, diligenceAllowance: e.diligenceAllowance ?? 0 } : {}),
     leaveUsed: { annual: used("annual"), sick: used("sick"), personal: used("personal"), other: used("other") },

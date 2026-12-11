@@ -28,5 +28,13 @@ export async function GET(request: NextRequest) {
     await managerAudit(me, "task.file", id, `${t!.employee} · ${f.name} · แอปมือถือ`);
     return ok({ url: await signedUrl(f), name: f.name, type: f.type });
   }
+  if (kind === "empdoc") {
+    const { employees } = await collections();
+    const e = await employees.findOne({ _id: id }, { projection: { documents: 1, code: 1 } });
+    const d = e?.documents?.find((x) => x.id === (q.get("doc") ?? ""));
+    if (!d) return fail("ไม่พบเอกสาร", 404);
+    await managerAudit(me, "employee.document", id, `เปิด ${d.title} (${d.file.name}) · แอปมือถือ`);
+    return ok({ url: await signedUrl(d.file), name: d.file.name, type: d.file.type });
+  }
   return fail("ข้อมูลไม่ถูกต้อง");
 }
