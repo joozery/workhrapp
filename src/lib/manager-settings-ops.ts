@@ -15,11 +15,11 @@ export async function saveWorkSettingsAs(me: Me, f: FormData, via = "แอป�
   if (!Number.isFinite(pct) || pct < 0 || pct > 100) return "วงเงินเบิกล่วงหน้าต้องอยู่ระหว่าง 0-100%";
   // Late-arrival rules are optional here: a client that omits them leaves the stored values alone.
   const set: Record<string, number> = { advanceLimitPct: pct };
-  const lateRules = [["latePenalty", 100000, false], ["lateGraceMinutes", 120, true], ["lateFreeCount", 31, true], ["lateAlert", 31, true]] as const;
+  const lateRules = [["latePenalty", 100000, false], ["lateGraceMinutes", 120, true], ["lateFreeCount", 31, true], ["lateAlert", 31, true], ["absentAlert", 31, true], ["staleDays", 60, true]] as const;
   for (const [k, max, int] of lateRules) {
     if (!f.has(k) || text(f, k) === "") continue;
     const n = Number(text(f, k));
-    if (!Number.isFinite(n) || n < 0 || n > max || (int && !Number.isInteger(n))) return `ค่า ${k === "latePenalty" ? "ค่าปรับมาสาย" : k === "lateGraceMinutes" ? "นาทีผ่อนผัน" : k === "lateFreeCount" ? "จำนวนครั้งที่ไม่ปรับ" : "เกณฑ์แจ้งเตือนมาสาย"} ไม่ถูกต้อง`;
+    if (!Number.isFinite(n) || n < 0 || n > max || (int && !Number.isInteger(n))) return `ค่า ${k === "latePenalty" ? "ค่าปรับมาสาย" : k === "lateGraceMinutes" ? "นาทีผ่อนผัน" : k === "lateFreeCount" ? "จำนวนครั้งที่ไม่ปรับ" : k === "absentAlert" ? "แจ้งเตือนขาดงาน" : k === "staleDays" ? "แจ้งเตือนคำขอค้าง" : "เกณฑ์แจ้งเตือนมาสาย"} ไม่ถูกต้อง`;
     set[k] = n;
   }
   const { settings } = await collections();

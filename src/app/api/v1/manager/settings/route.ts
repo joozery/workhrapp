@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
       lateGraceMinutes: typeof work?.lateGraceMinutes === "number" ? work.lateGraceMinutes : 0,
       lateFreeCount: typeof work?.lateFreeCount === "number" ? work.lateFreeCount : 0,
       lateAlert: typeof work?.lateAlert === "number" ? work.lateAlert : 3,
+      absentAlert: typeof work?.absentAlert === "number" ? work.absentAlert : 2,
+      staleDays: typeof work?.staleDays === "number" ? work.staleDays : 3,
     },
     leaveQuota: { annual: q("annual"), sick: q("sick"), personal: q("personal"), other: q("other") },
     ...(me.role === "executive" ? { hrSeesSalary: (perm as { hrSeesSalary?: boolean } | null)?.hrSeesSalary !== false } : {}),
@@ -37,7 +39,7 @@ export async function POST(request: NextRequest) {
   let error: string;
   if (b.section === "work") {
     const f = new FormData();
-    for (const k of ["shiftStart", "shiftEnd", "advanceLimitPct", "latePenalty", "lateGraceMinutes", "lateFreeCount", "lateAlert"]) if (b[k] !== undefined) f.set(k, String(b[k]));
+    for (const k of ["shiftStart", "shiftEnd", "advanceLimitPct", "latePenalty", "lateGraceMinutes", "lateFreeCount", "lateAlert", "absentAlert", "staleDays"]) if (b[k] !== undefined) f.set(k, String(b[k]));
     error = await saveWorkSettingsAs(me, f, via);
   } else if (b.section === "leaveQuota") {
     const f = new FormData();
