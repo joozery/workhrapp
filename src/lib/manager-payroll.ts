@@ -33,7 +33,7 @@ export function computePayslip(i: PayslipInput): PayslipData {
 
 export type PayrollRow = {
   employeeId: string; code: string; name: string; branch: string; absentDays: number; autoAbsentDays: number; leaveDays: number;
-  adjustment?: PayrollAdjustmentDoc; slip: PayslipData;
+  defaultDiligence?: number; adjustment?: PayrollAdjustmentDoc; slip: PayslipData;
 };
 
 const monthEnd = (ym: string) => { const [y, m] = ym.split("-").map(Number); return `${ym}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`; };
@@ -73,10 +73,10 @@ export async function getPayroll(ym: string) {
     const absentDays = adj?.absentDays ?? autoAbsent;
     const slip = computePayslip({
       salary: e.salary, allowance: e.positionAllowance, commission: adj?.commission ?? 0, otherEarnings: adj?.otherEarnings ?? 0, otherDeductions: adj?.otherDeductions ?? 0,
-      bonus: adj?.bonus ?? 0, diligence: adj?.diligence ?? 0, tax: adj?.tax ?? 0, absentDays,
+      bonus: adj?.bonus ?? 0, diligence: adj?.diligence ?? e.diligenceAllowance ?? 0, tax: adj?.tax ?? 0, absentDays,
       advances: advRows.filter((r) => r.employee === e._id).reduce((s, r) => s + (r.amount ?? 0), 0),
     });
-    return { employeeId: e._id, code: e.code, name: fullName(e), branch: branchList.find((b) => b._id === e.branchId)?.name ?? "", absentDays, autoAbsentDays: autoAbsent, leaveDays, adjustment: adj, slip };
+    return { employeeId: e._id, code: e.code, name: fullName(e), branch: branchList.find((b) => b._id === e.branchId)?.name ?? "", absentDays, autoAbsentDays: autoAbsent, leaveDays, defaultDiligence: e.diligenceAllowance ?? 0, adjustment: adj, slip };
   });
   return { rows, closed: undefined, noPunchData };
 }

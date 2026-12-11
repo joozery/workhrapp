@@ -60,7 +60,7 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
                   <input type="hidden" name="month" value={month} />
                   <input type="hidden" name="employee" value={r.employeeId} />
                   <Field label="ค่าคอมมิชชั่น"><input type="number" name="commission" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.commission)} /></Field>
-                  <Field label="เบี้ยขยัน"><input type="number" name="diligence" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.diligence)} /></Field>
+                  <Field label="เบี้ยขยัน"><input type="number" name="diligence" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.diligence ?? r.defaultDiligence)} /></Field>
                   <Field label="โบนัส"><input type="number" name="bonus" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.bonus)} /></Field>
                   <Field label="รายได้อื่นๆ"><input type="number" name="otherEarnings" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.otherEarnings)} /></Field>
                   <Field label="ภาษีหัก ณ ที่จ่าย"><input type="number" name="tax" min={0} step="0.01" inputMode="decimal" defaultValue={num(r.adjustment?.tax)} /></Field>

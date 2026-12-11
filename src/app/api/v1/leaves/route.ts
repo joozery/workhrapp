@@ -7,7 +7,7 @@ import { collections, type LeaveType } from "@/lib/mongodb";
 import { uploadFile, type StoredFile } from "@/lib/storage";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TYPES: LeaveType[] = ["annual", "sick", "personal", "other"];
+const TYPES: LeaveType[] = ["sick", "personal", "other"]; // annual (vacation) leave was retired
 const validDate = (d: string) => DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && addDays(d, 0) === d;
 
 export async function GET(request: NextRequest) {
@@ -49,6 +49,8 @@ export async function POST(request: NextRequest) {
   const hol = await holidays.find({ _id: { $gte: startDate, $lte: endDate } }, { projection: { _id: 1 } }).toArray();
   const days = workingDays(me.dayOff, startDate, endDate, new Set(hol.map(h => h._id)));
   if (days === 0) return fail("ช่วงที่เลือกเป็นวันหยุดทั้งหมด");
+  // Sick leave of 2+ working days needs a medical certificate (photo or PDF).
+  if (type === "sick" && days >= 2 && !file) return fail("ลาป่วยตั้งแต่ 2 วันขึ้นไป กรุณาแนบใบรับรองแพทย์");
   const quota = (await getLeaveQuota())[type as LeaveType];
   if (quota > 0) {
     const used = (await leaveUsed(me._id, startDate.slice(0, 4)))[type as LeaveType];

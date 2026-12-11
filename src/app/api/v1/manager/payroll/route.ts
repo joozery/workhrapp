@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     month, current: cur, role: me.role, closed: closed ? { at: closed.at, by: closed.by } : null, noPunchData, gross, net,
     approval: apr ? (apr.approvedAt && apr.net === net ? "approved" : apr.approvedAt ? "stale" : "requested") : "none",
     rows: rows.map((r) => ({
-      id: r.employeeId, code: r.code, name: r.name, branch: r.branch, absentDays: r.absentDays, autoAbsentDays: r.autoAbsentDays, net: r.slip.net,
+      id: r.employeeId, code: r.code, name: r.name, branch: r.branch, absentDays: r.absentDays, autoAbsentDays: r.autoAbsentDays, defaultDiligence: r.defaultDiligence ?? 0, net: r.slip.net,
       earnings: r.slip.earnings.filter((x) => x.amount), deductions: r.slip.deductions.filter((x) => x.amount),
       adjustment: r.adjustment ? { commission: r.adjustment.commission, diligence: r.adjustment.diligence ?? 0, bonus: r.adjustment.bonus ?? 0, otherEarnings: r.adjustment.otherEarnings, tax: r.adjustment.tax ?? 0, otherDeductions: r.adjustment.otherDeductions, absentDays: r.adjustment.absentDays ?? null, note: r.adjustment.note } : null,
     })),

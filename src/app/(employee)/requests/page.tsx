@@ -14,7 +14,8 @@ export default async function RequestsPage() {
   const today = todayBangkok();
   const advancePct = await (await collections()).settings.findOne({ _id: "work" }).then((d) => (typeof d?.advanceLimitPct === "number" ? d.advanceLimitPct : 50));
   const [quota, used] = await Promise.all([getLeaveQuota(), leaveUsed(me._id, today.slice(0, 4))]);
-  const balances = (Object.keys(quota) as (keyof typeof quota)[]).map((type) => ({ type, quota: quota[type], used: used[type] }));
+  // Annual (vacation) leave is no longer offered; old requests of that type still display in the history.
+  const balances = (Object.keys(quota) as (keyof typeof quota)[]).filter((type) => type !== "annual").map((type) => ({ type, quota: quota[type], used: used[type] }));
   const [leaveRows, advanceRows, fixRows] = await Promise.all([
     leaves.find({ employee: me._id }).sort({ createdAt: -1 }).limit(50).toArray(),
     requests.find({ employee: me._id, kind: "advance" }).sort({ createdAt: -1 }).limit(50).toArray(),

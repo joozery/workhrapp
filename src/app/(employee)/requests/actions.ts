@@ -11,7 +11,7 @@ import { uploadFile, type StoredFile } from "@/lib/storage";
 export type FormResult = { ok: true } | { ok: false; error: string };
 const fail = (error: string): FormResult => ({ ok: false, error });
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const LEAVE_TYPES: LeaveType[] = ["annual", "sick", "personal", "other"];
+const LEAVE_TYPES: LeaveType[] = ["sick", "personal", "other"]; // annual (vacation) leave was retired
 const MAX_PENDING = 5;
 
 
@@ -38,6 +38,8 @@ export async function submitLeave(formData: FormData): Promise<FormResult> {
   const holidayRows = await holidays.find({ _id: { $gte: startDate, $lte: endDate } }, { projection: { _id: 1 } }).toArray();
   const days = workingDays(me.dayOff, startDate, endDate, new Set(holidayRows.map((h) => h._id)));
   if (days === 0) return fail("ช่วงที่เลือกเป็นวันหยุดประจำสัปดาห์หรือวันหยุดบริษัททั้งหมด");
+  // Sick leave of 2+ working days needs a medical certificate (photo or PDF).
+  if (type === "sick" && days >= 2 && !(file instanceof File && file.size > 0)) return fail("ลาป่วยตั้งแต่ 2 วันขึ้นไป กรุณาแนบใบรับรองแพทย์");
 
   // Yearly entitlement set by HR in the dashboard (0 = unlimited); pending requests count too.
   const quota = (await getLeaveQuota())[type as LeaveType];

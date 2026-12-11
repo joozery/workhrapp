@@ -56,7 +56,7 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
           <dt>อายุงาน</dt><dd>{tenureText(tenure(e.startDate, today))}</dd>
           <dt>โทรศัพท์</dt><dd>{e.phone ? <a href={`tel:${e.phone}`}>{e.phone}</a> : "—"}</dd>
           <dt>เวลาทำงาน</dt><dd>{shiftStart} – {e.shiftEnd ?? (typeof work?.shiftEnd === "string" ? work.shiftEnd : "17:30")}</dd>
-          {seesPay && <><dt>เงินเดือน</dt><dd>฿{baht(e.salary)}</dd><dt>ค่าตำแหน่ง</dt><dd>฿{baht(e.positionAllowance)}</dd></>}
+          {seesPay && <><dt>เงินเดือน</dt><dd>฿{baht(e.salary)}</dd><dt>ค่าตำแหน่ง</dt><dd>฿{baht(e.positionAllowance)}</dd><dt>เบี้ยขยัน</dt><dd>฿{baht(e.diligenceAllowance ?? 0)}</dd></>}
         </dl>
       </div>
 

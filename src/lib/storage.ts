@@ -33,15 +33,16 @@ const s3 = () =>
 /** Validate (type, size, real file signature) and store. Throws an Error with a Thai message the UI can show. */
 export async function uploadFile(folder: string, file: File): Promise<StoredFile> {
   if (!storageConfigured()) throw new Error("ยังไม่ได้ตั้งค่าที่เก็บไฟล์ในระบบ กรุณาติดต่อผู้ดูแล");
-  const rule = TYPES[file.type];
-  if (!rule) throw new Error("รองรับเฉพาะไฟล์ JPG, PNG, WebP หรือ PDF");
   if (file.size === 0) throw new Error("ไฟล์ว่างเปล่า");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("ไฟล์ใหญ่เกิน 4 MB");
   const body = new Uint8Array(await file.arrayBuffer());
-  if (!rule.sniff(body)) throw new Error("เนื้อหาไฟล์ไม่ตรงกับชนิดไฟล์");
+  // Mobile clients often send application/octet-stream, so decide the type from the file's own signature.
+  const mime = Object.keys(TYPES).find((t) => TYPES[t].sniff(body));
+  if (!mime) throw new Error("รองรับเฉพาะไฟล์ JPG, PNG, WebP หรือ PDF");
+  const rule = TYPES[mime];
   const key = `${folder.replace(/[^a-zA-Z0-9/_-]/g, "")}/${randomUUID()}.${rule.ext}`;
-  await s3().send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, Body: body, ContentType: file.type }));
-  return { key, name: file.name.slice(0, 120), type: file.type, size: file.size };
+  await s3().send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, Body: body, ContentType: mime }));
+  return { key, name: file.name.slice(0, 120), type: mime, size: file.size };
 }
 
 /** Raw bytes of an object, for serving small images (letterhead, signature) from our own origin. */

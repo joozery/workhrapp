@@ -10,7 +10,7 @@ export type ReadNoticeDoc = { employee: string; id: string };
 // Documents below are owned by the HR dashboard (../hrdashboard/src/lib/db.ts); keep the shapes in sync.
 export type EmployeeDoc = {
   _id: string; code: string; prefix: string; firstName: string; lastName: string; nickname: string;
-  position: string; branchId: string; startDate: string; salary: number; positionAllowance: number;
+  position: string; branchId: string; startDate: string; salary: number; positionAllowance: number; diligenceAllowance?: number;
   phone: string; dayOff: number; active: boolean; shiftStart?: string; shiftEnd?: string; pdpaConsent?: { version: string; at: string };
   idCard?: string; bankName?: string; bankAccount?: string;
   passwordHash?: string; mustChangePassword?: boolean;
@@ -34,7 +34,7 @@ export type PushTokenDoc = { _id: string; employee: string; platform: "ios" | "a
 export type TaskStatus = "todo" | "doing" | "submitted" | "done";
 export type TaskDoc = {
   _id: string; title: string; description: string; employee: string; assignedBy: string; priority: "low" | "normal" | "high" | "urgent"; dueDate: string;
-  status: TaskStatus; submitNote?: string; submittedAt?: string; reviewNote?: string; completedAt?: string; createdAt: string; updatedAt: string;
+  status: TaskStatus; submitNote?: string; submitFiles?: { key: string; name: string; type: string; size: number }[]; submittedAt?: string; reviewNote?: string; completedAt?: string; createdAt: string; updatedAt: string;
 };
 export type DailyReportDoc = { _id: string; employee: string; date: string; text: string; attachment?: { key: string; name: string; type: string; size: number }; createdAt: string; updatedAt: string };
 export type PayslipLine = { label: string; amount: number };

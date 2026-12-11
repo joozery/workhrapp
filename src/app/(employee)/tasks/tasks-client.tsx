@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Box, Button, Card, Dialog, Flex, Tabs, Text, TextArea, TextField } from "@radix-ui/themes";
+import { Upload } from "lucide-react";
 import { useConfirm } from "@/components/confirm-provider";
 import { thaiDate } from "@/lib/format";
-import { saveDailyReport, setTaskStatus, type FormResult } from "./actions";
+import { shrinkImage } from "@/lib/shrink-image";
+import { saveDailyReport, setTaskStatus, submitTask, type FormResult } from "./actions";
+
+const MAX_FILES = 3;
 
 type Task = { id: string; title: string; description: string; priority: string; dueDate: string; status: "todo" | "doing" | "submitted" | "done"; reviewNote?: string; overdue: boolean };
 type Report = { id: string; date: string; text: string; hasFile: boolean; fileName?: string };
@@ -32,6 +36,8 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
   const t = useRun();
   const [submitFor, setSubmitFor] = useState<Task | null>(null);
   const [note, setNote] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
+  const photoInput = useRef<HTMLInputElement>(null);
   const r = useRun();
   const todays = reports.find((x) => x.date === today);
   const [text, setText] = useState(todays?.text ?? "");
@@ -64,7 +70,7 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
                   </Flex>
                 </Flex>
                 {x.status === "todo" && <Button mt="3" size="2" disabled={t.pending} onClick={async () => { if (await confirm({ title: `เริ่มทำงาน "${x.title}"?`, confirmLabel: "เริ่มทำ" })) t.run(() => setTaskStatus(x.id, "doing", "")); }}>เริ่มทำ</Button>}
-                {x.status === "doing" && <Button mt="3" size="2" onClick={() => { setSubmitFor(x); setNote(""); t.clear(); }}>ส่งงาน</Button>}
+                {x.status === "doing" && <Button mt="3" size="2" onClick={() => { setSubmitFor(x); setNote(""); setPhotos([]); t.clear(); }}>ส่งงาน</Button>}
               </Card>
             ))}
           </Flex>
@@ -105,8 +111,25 @@ export function TasksClient({ today, tasks, reports }: { today: string; tasks: T
           <Text as="p" size="2" color="gray" mb="3">{submitFor?.title}</Text>
           <Flex direction="column" gap="3">
             <TextField.Root placeholder="สรุปผลงานที่ทำ (ไม่ใส่ก็ได้)" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+            <Box>
+              <Text as="div" size="2" weight="bold" mb="1">รูปหรือไฟล์ผลงาน (ไม่เกิน {MAX_FILES} ไฟล์)</Text>
+              <Button type="button" variant="soft" size="3" style={{ width: "100%" }} disabled={photos.length >= MAX_FILES} onClick={() => photoInput.current?.click()}>
+                <Upload size={16} /> {photos.length ? "เพิ่มรูป" : "อัปโหลดรูปผลงาน"}
+              </Button>
+              <input ref={photoInput} type="file" hidden multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={async (e) => {
+                const picked = await Promise.all([...(e.target.files ?? [])].map((f) => shrinkImage(f)));
+                setPhotos((cur) => [...cur, ...picked.filter((f): f is File => f !== null)].slice(0, MAX_FILES));
+                e.target.value = "";
+              }} />
+              {photos.map((f, i) => (
+                <Flex key={i} align="center" justify="between" mt="1">
+                  <Text size="2" truncate>📎 {f.name}</Text>
+                  <Button type="button" size="1" variant="ghost" color="gray" onClick={() => setPhotos((cur) => cur.filter((_, j) => j !== i))}>ลบ</Button>
+                </Flex>
+              ))}
+            </Box>
             {t.error && <Text size="2" color="red" role="alert">{t.error}</Text>}
-            <Button disabled={t.pending} onClick={async () => { if (submitFor && await confirm({ title: "ส่งงานให้หัวหน้าตรวจ?", description: "ส่งแล้วแก้ไขไม่ได้จนกว่าจะถูกตีกลับ", confirmLabel: "ส่งงาน" })) t.run(() => setTaskStatus(submitFor.id, "submitted", note), () => setSubmitFor(null)); }}>{t.pending ? "กำลังส่ง…" : "ส่งให้ตรวจ"}</Button>
+            <Button disabled={t.pending} onClick={async () => { if (submitFor && await confirm({ title: "ส่งงานให้หัวหน้าตรวจ?", description: "ส่งแล้วแก้ไขไม่ได้จนกว่าจะถูกตีกลับ", confirmLabel: "ส่งงาน" })) t.run(() => { const fd = new FormData(); fd.set("id", submitFor.id); fd.set("note", note); photos.forEach((f) => fd.append("files", f)); return submitTask(fd); }, () => setSubmitFor(null)); }}>{t.pending ? "กำลังส่ง…" : "ส่งให้ตรวจ"}</Button>
           </Flex>
         </Dialog.Content>
       </Dialog.Root>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Box, Button, Callout, Card, Dialog, Flex, Select, Tabs, Text, TextField } from "@radix-ui/themes";
-import { Info, Plus } from "lucide-react";
+import { Info, Plus, Upload } from "lucide-react";
 import { useConfirm } from "@/components/confirm-provider";
 import { RequestBadge } from "@/components/status-badge";
 import { baht, thaiDate } from "@/lib/format";
+import { shrinkImage } from "@/lib/shrink-image";
 import { submitAdvance, submitLeave, submitPunchFix, type FormResult } from "./actions";
 
 type Status = "pending" | "approved" | "rejected";
@@ -41,6 +42,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
   const [note, setNote] = useState("");
   const [leave, setLeave] = useState({ type: "personal", startDate: today, endDate: today, reason: "" });
   const [leaveFile, setLeaveFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const confirm = useConfirm();
   const adv = useSubmit(() => { setAdvOpen(false); setAmount(""); setNote(""); });
@@ -163,7 +165,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
                 <Select.Root value={leave.type} onValueChange={(type) => setLeave({ ...leave, type })}>
                   <Select.Trigger />
                   <Select.Content>
-                    {Object.entries(LEAVE_LABEL).map(([k, t]) => <Select.Item key={k} value={k}>{t}</Select.Item>)}
+                    {Object.entries(LEAVE_LABEL).filter(([k]) => k !== "annual").map(([k, t]) => <Select.Item key={k} value={k}>{t}</Select.Item>)}
                   </Select.Content>
                 </Select.Root>
                 <Flex gap="2">
@@ -171,17 +173,27 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
                   <TextField.Root type="date" value={leave.endDate} min={leave.startDate} onChange={(e) => setLeave({ ...leave, endDate: e.target.value })} className="flex-1" />
                 </Flex>
                 <TextField.Root placeholder="เหตุผล" maxLength={300} value={leave.reason} onChange={(e) => setLeave({ ...leave, reason: e.target.value })} />
-                {leave.type === "sick" && (
-                  <label>
-                    <Text as="div" size="2" mb="1">แนบใบรับรองแพทย์ (ถ้ามี) · JPG, PNG, PDF ไม่เกิน 4 MB</Text>
-                    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => setLeaveFile(e.target.files?.[0] ?? null)} />
-                  </label>
-                )}
+                <Box>
+                  <Text as="div" size="2" weight="bold" mb="1">
+                    {leave.type === "sick" ? "ใบรับรองแพทย์ (ลาป่วย 2 วันขึ้นไปต้องแนบ)" : "รูปใบลา (ถ้ามี)"}
+                  </Text>
+                  <Button type="button" variant="soft" size="3" style={{ width: "100%" }} onClick={() => fileInput.current?.click()}>
+                    <Upload size={16} /> {leaveFile ? "เปลี่ยนไฟล์" : leave.type === "sick" ? "อัปโหลดใบรับรองแพทย์" : "อัปโหลดรูปใบลา"}
+                  </Button>
+                  <input ref={fileInput} type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={async (e) => setLeaveFile(await shrinkImage(e.target.files?.[0] ?? null))} />
+                  {leaveFile && (
+                    <Flex align="center" justify="between" mt="1">
+                      <Text size="2" truncate>📎 {leaveFile.name}</Text>
+                      <Button type="button" size="1" variant="ghost" color="gray" onClick={() => { setLeaveFile(null); if (fileInput.current) fileInput.current.value = ""; }}>ลบ</Button>
+                    </Flex>
+                  )}
+                  {leave.type === "sick" && !leaveFile && leave.endDate > leave.startDate && <Text as="div" size="1" color="red" mt="1">ลาป่วยหลายวัน กรุณาอัปโหลดใบรับรองแพทย์ก่อนส่ง</Text>}
+                </Box>
                 {lv.error && <Text size="2" color="red" role="alert">{lv.error}</Text>}
                 <Button disabled={lv.pending} onClick={async () => { if (await confirm({ title: "ส่งใบลา?", description: `${thaiDate(leave.startDate)} ถึง ${thaiDate(leave.endDate)}`, confirmLabel: "ส่งใบลา" })) lv.run(() => {
                   const fd = new FormData();
                   for (const [k, v] of Object.entries(leave)) fd.set(k, v);
-                  if (leave.type === "sick" && leaveFile) fd.set("file", leaveFile);
+                  if (leaveFile) fd.set("file", leaveFile);
                   return submitLeave(fd);
                 }); }}>{lv.pending ? "กำลังส่ง…" : "ส่งใบลา"}</Button>
               </Flex>

@@ -5,6 +5,7 @@ import { todayBangkok } from "@/lib/attendance";
 import { appAudit } from "@/lib/audit";
 import { requireEmployee } from "@/lib/current-employee";
 import { collections } from "@/lib/mongodb";
+import { submitTaskWork } from "@/lib/task-submit";
 import { deleteFile, uploadFile, type StoredFile } from "@/lib/storage";
 
 export type FormResult = { ok: true } | { ok: false; error: string };
@@ -22,6 +23,17 @@ export async function setTaskStatus(id: string, status: "doing" | "submitted", n
   );
   if (result.matchedCount === 0) return fail("ไม่สามารถเปลี่ยนสถานะงานนี้ได้");
   await appAudit(me, "app.task", id, status);
+  revalidatePath("/tasks");
+  return { ok: true };
+}
+
+/** Hand in a task with a note and up to 3 photos/PDFs. FormData: id, note, files (repeated). */
+export async function submitTask(formData: FormData): Promise<FormResult> {
+  const me = await requireEmployee();
+  const files = formData.getAll("files").filter((f): f is File => f instanceof File);
+  const error = await submitTaskWork(me._id, String(formData.get("id") ?? ""), String(formData.get("note") ?? ""), files);
+  if (error) return fail(error);
+  await appAudit(me, "app.task", String(formData.get("id") ?? ""), "submitted");
   revalidatePath("/tasks");
   return { ok: true };
 }

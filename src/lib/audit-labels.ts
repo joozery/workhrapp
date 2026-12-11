@@ -54,6 +54,7 @@ export const AUDIT_ACTIONS = {
   "task.review": "ตรวจงาน (อนุมัติ/ส่งกลับ)",
   "task.delete": "ลบงาน",
   "report.file": "เปิดไฟล์แนบรายงานประจำวัน",
+  "task.file": "เปิดไฟล์แนบการส่งงาน",
   "payroll.adjust": "ปรับรายการเงินเดือน",
   "payroll.export": "ส่งออกรายงานเงินเดือน",
   "report.export": "ส่งออกรายงาน",
