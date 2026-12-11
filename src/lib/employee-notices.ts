@@ -1,5 +1,6 @@
 import "server-only";
 import { collections } from "./mongodb";
+import { alertNotices } from "./employee-alerts";
 import type { EmployeeActivity, EmployeeNotice } from "./employee-activity-types";
 
 /** Notices shown in the bell: decided leaves/requests, announcements, punches. Shared by the web route and API v1. */
@@ -35,6 +36,8 @@ export async function noticesFor(employee: string, punches: EmployeeActivity["pu
       notices.push({ id: `out-${punch.date}`, title: "บันทึกเวลาออกงานแล้ว", timestamp: punch.checkOut, href: "/attendance" });
     }
   }
+
+  notices.push(...(await alertNotices(employee).catch(() => [])));
 
   const { readNotices } = await collections();
   const read = new Set((await readNotices.find({ employee }).toArray()).map(row => row.id));
