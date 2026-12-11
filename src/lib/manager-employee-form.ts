@@ -8,6 +8,7 @@ export const FIELDS = ["prefix", "firstName", "lastName", "nickname", "position"
 export async function employeeForm(role: "hr" | "executive", b: Record<string, unknown>, id?: string): Promise<FormData> {
   const f = new FormData();
   for (const k of FIELDS) f.set(k, String(b[k] ?? ""));
+  for (const k of ["department", "idCard", "bankName", "bankAccount", "emergencyName", "emergencyPhone", "emergencyRelation"]) if (b[k] !== undefined) f.set(k, String(b[k]));
   if (id) { f.set("id", id); if (b.active !== false) f.set("active", "on"); }
   const seesPay = await canSeePay(role);
   // Without pay access, or when an older client omits the field, keep what is stored.

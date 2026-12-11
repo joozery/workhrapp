@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { managerAudit } from "@/lib/audit";
 import { apiManager, fail, ok } from "@/lib/api-auth";
 import { todayBangkok } from "@/lib/attendance";
 import { fullName, SAFE } from "@/lib/manager-data";
@@ -30,4 +31,16 @@ export async function POST(request: NextRequest) {
   for (const k of ["employee", "title", "description", "priority", "dueDate"]) f.set(k, String(b[k] ?? ""));
   const error = await createTaskAs(me, f, "แอป Flutter");
   return error ? fail(error, 409) : ok({ ok: true });
+}
+
+/** DELETE ?id= → removes a task (audited). */
+export async function DELETE(request: NextRequest) {
+  const me = await apiManager(request);
+  if (!me) return fail("กรุณาเข้าสู่ระบบใหม่", 401);
+  const id = request.nextUrl.searchParams.get("id") ?? "";
+  const { tasks } = await collections();
+  const t = await tasks.findOneAndDelete({ _id: id });
+  if (!t) return fail("ไม่พบงาน", 404);
+  await managerAudit(me, "task.delete", id, `${t.title} · แอป Flutter`);
+  return ok({ ok: true });
 }

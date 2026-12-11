@@ -1,6 +1,7 @@
 import "server-only";
+import { isValidThaiId } from "./thai-id";
 import { randomBytes } from "node:crypto";
-import { addDays, weekday } from "./attendance";
+import { addDays, todayBangkok, weekday } from "./attendance";
 import { managerAudit } from "./audit";
 import { hashPassword } from "./password";
 import { collections, isDuplicateKey, type EmployeeDoc, type LeaveDoc, type LeaveType, type RequestDoc } from "./mongodb";
@@ -71,6 +72,35 @@ export async function createAdvanceForAs(me: Me, f: FormData, via = "แอป�
   return "";
 }
 
+/** Slip, certificate and punch-correction requests recorded on an employee's behalf (same rules as the dashboard). */
+export async function createOtherRequestForAs(me: Me, kind: "punch" | "slip" | "certificate", f: FormData, via = "แอปมือถือ"): Promise<string> {
+  const { employees, requests } = await collections();
+  const emp = await employees.findOne({ _id: text(f, "employee"), active: true });
+  if (!emp) return "ไม่พบพนักงานคนนี้";
+  const now = new Date().toISOString();
+  const approveNow = f.get("approveNow") === "on";
+  const doc: RequestDoc = { _id: rid("r"), employee: emp._id, kind, status: approveNow ? "approved" : "pending", createdAt: now, ...(approveNow ? { decidedBy: me.id, decidedAt: now } : {}) } as RequestDoc;
+  if (kind === "punch") {
+    const fixDate = text(f, "fixDate"), fixIn = text(f, "fixIn"), fixOut = text(f, "fixOut");
+    if (!isDate(fixDate) || fixDate > todayBangkok()) return "กรุณาเลือกวันที่ที่ต้องการแก้ไข (ไม่เกินวันนี้)";
+    if (!isTime(fixIn) || (fixOut && (!isTime(fixOut) || fixOut <= fixIn))) return "เวลาเข้า/ออกไม่ถูกต้อง (เวลาออกต้องหลังเวลาเข้า)";
+    doc.fixDate = fixDate; doc.fixIn = fixIn; if (fixOut) doc.fixOut = fixOut;
+    doc.note = text(f, "note").slice(0, 300);
+  } else if (kind === "slip") {
+    const month = text(f, "month");
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return "กรุณาเลือกเดือนของสลิป";
+    doc.month = month;
+  } else {
+    const certKind = text(f, "certKind");
+    if (certKind !== "work" && certKind !== "salary") return "ประเภทหนังสือรับรองไม่ถูกต้อง";
+    doc.certKind = certKind;
+    doc.purpose = text(f, "purpose").slice(0, 300);
+    doc.docBranchId = emp.branchId;
+  }
+  await requests.insertOne(doc);
+  await managerAudit(me, "request.create", emp._id, `${kind}${approveNow ? " (อนุมัติทันที)" : ""} · ${via}`);
+  return "";
+}
 
 type Fields = Omit<EmployeeDoc, "_id" | "code" | "active" | "passwordHash">;
 function parseEmployee(f: FormData): { error: string; fields?: undefined } | { error?: undefined; fields: Fields } {
@@ -93,9 +123,19 @@ export async function saveEmployeeAs(me: Me, f: FormData, via = "แอปมื
   if (parsed.error !== undefined) return parsed.error;
   const { employees, branches } = await collections();
   if (!(await branches.findOne({ _id: parsed.fields.branchId }))) return "กรุณาเลือกสาขา";
+  // Optional HR-only details: a client that omits a key leaves the stored value alone; an empty value clears it.
+  const extra: Record<string, string> = {}, extraUnset: Record<string, ""> = {};
+  for (const k of ["department", "idCard", "bankName", "bankAccount", "emergencyName", "emergencyPhone", "emergencyRelation"] as const) {
+    if (!f.has(k)) continue;
+    let v = text(f, k).slice(0, 80);
+    if (k === "idCard" || k === "bankAccount") v = v.replace(/[\s-]/g, "");
+    if (k === "idCard" && v && !isValidThaiId(v)) return "เลขบัตรประชาชนไม่ถูกต้อง (13 หลัก ตรวจเลขท้ายไม่ผ่าน)";
+    if (k === "bankAccount" && v && !/^\d{6,20}$/.test(v)) return "เลขบัญชีธนาคารต้องเป็นตัวเลข 6-20 หลัก";
+    if (v) extra[k] = v; else extraUnset[k] = "";
+  }
   if (id) {
-    const unset = parsed.fields.shiftStart ? {} : { shiftStart: "", shiftEnd: "" };
-    const r = await employees.updateOne({ _id: id }, { $set: { ...parsed.fields, active: f.get("active") === "on" }, ...(Object.keys(unset).length ? { $unset: unset } : {}) } as never);
+    const unset = { ...(parsed.fields.shiftStart ? {} : { shiftStart: "", shiftEnd: "" }), ...extraUnset };
+    const r = await employees.updateOne({ _id: id }, { $set: { ...parsed.fields, ...extra, active: f.get("active") === "on" }, ...(Object.keys(unset).length ? { $unset: unset } : {}) } as never);
     if (!r.matchedCount) return "ไม่พบพนักงาน";
     await managerAudit(me, "employee.update", id, via);
   } else {
@@ -103,7 +143,7 @@ export async function saveEmployeeAs(me: Me, f: FormData, via = "แอปมื
     if (!/^[A-Z0-9-]{3,20}$/.test(code)) return "รหัสพนักงานไม่ถูกต้อง (ใช้ A-Z, 0-9 และ - เท่านั้น)";
     if (password.length < 8) return "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร";
     try {
-      await employees.insertOne({ _id: `e${Date.now().toString(36)}`, code, active: true, ...parsed.fields, passwordHash: hashPassword(password), mustChangePassword: true } as EmployeeDoc);
+      await employees.insertOne({ _id: `e${Date.now().toString(36)}`, code, active: true, ...parsed.fields, ...extra, passwordHash: hashPassword(password), mustChangePassword: true } as EmployeeDoc);
     } catch (e) {
       if (isDuplicateKey(e)) return `รหัส ${code} ถูกใช้แล้ว`;
       throw e;
