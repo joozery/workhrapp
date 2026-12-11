@@ -1,12 +1,13 @@
 import "server-only";
 import { monthRecords, summarize, todayBangkok } from "./attendance";
 import { managerAudit } from "./audit";
+import { getPayroll } from "./manager-payroll";
 import { collections } from "./mongodb";
-import { decryptSecret } from "./secrets";
+import { decryptSecret, encryptSecret, maskSecret } from "./secrets";
 
 type Me = { id: string; name: string; role: "hr" | "executive" };
 type Provider = "anthropic" | "openai" | "gemini";
-type IntegrationsLite = { ai?: Partial<Record<Provider, { keyEnc: string; model: string }>>; activeAi?: Provider; aiMonthlyLimit?: number };
+type IntegrationsLite = { ai?: Partial<Record<Provider, { keyEnc: string; mask?: string; model: string }>>; activeAi?: Provider; aiMonthlyLimit?: number };
 
 const SYSTEM = "คุณเป็นผู้ช่วยฝ่ายบุคคลของร้านยางรถยนต์ ตอบเป็นภาษาไทย กระชับ เป็นข้อๆ อิงเฉพาะตัวเลขที่ให้มา ห้ามเดาข้อมูลที่ไม่มี และบอกชัดเจนว่านี่เป็นข้อเสนอแนะประกอบการตัดสินใจของผู้บริหาร ไม่ใช่ข้อสรุปขั้นสุดท้าย";
 const usageId = () => `aiUsage:${new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7)}`;
@@ -97,4 +98,107 @@ export async function generatePerfReportAs(me: Me, id: string, month: string): P
   } catch (error) {
     return error instanceof Error ? error.message : "เรียกใช้ AI ไม่สำเร็จ ลองอีกครั้งภายหลัง";
   }
+}
+
+const prevMonth = (m: string) => { const [y, mo] = m.split("-").map(Number); const d = new Date(Date.UTC(y, mo - 2, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };
+
+export async function savedPayrollReport(month: string) {
+  const { aiReports } = await collections();
+  const r = await aiReports.findOne({ _id: `payroll:${month}` });
+  return { configured: Boolean(await activeAi()), report: r ? { text: r.text, provider: r.provider, model: r.model, createdAt: r.createdAt } : null };
+}
+
+/** Payroll month vs. the previous one; anomalies are computed here and the AI only narrates them. Returns an error or "". */
+export async function generatePayrollReportAs(me: Me, month: string): Promise<string> {
+  if (!/^\d{4}-\d{2}$/.test(month)) return "เดือนไม่ถูกต้อง";
+  const [cur, prev] = await Promise.all([getPayroll(month), getPayroll(prevMonth(month))]);
+  if (cur.rows.length === 0) return "ไม่มีข้อมูลเงินเดือนในงวดนี้";
+  const prevNet = new Map(prev.rows.map((r) => [r.code, r.slip.net]));
+  const sum = (rows: typeof cur.rows, f: (r: (typeof cur.rows)[number]) => number) => Math.round(rows.reduce((a, r) => a + f(r), 0));
+  const anomalies: string[] = [];
+  for (const r of cur.rows) {
+    const before = prevNet.get(r.code);
+    if (before && before > 0 && Math.abs(r.slip.net - before) / before > 0.2) anomalies.push(`${r.code}: สุทธิ ${Math.round(before)} → ${Math.round(r.slip.net)} (${(((r.slip.net - before) / before) * 100).toFixed(0)}%)`);
+    if (r.absentDays >= 3) anomalies.push(`${r.code}: ขาดงาน ${r.absentDays} วัน`);
+    if (r.slip.net <= 0) anomalies.push(`${r.code}: ยอดสุทธิไม่เป็นบวก (${Math.round(r.slip.net)})`);
+  }
+  const lines = [
+    `งวดเงินเดือน ${month} (${cur.closed ? "ปิดงวดแล้ว" : "ยังไม่ปิดงวด"}) พนักงาน ${cur.rows.length} คน`,
+    `รวมรายได้ ${sum(cur.rows, (r) => r.slip.totalEarnings)} บาท, รวมรายการหัก ${sum(cur.rows, (r) => r.slip.totalDeductions)} บาท, จ่ายสุทธิรวม ${sum(cur.rows, (r) => r.slip.net)} บาท`,
+    prev.rows.length ? `เดือนก่อน (${prevMonth(month)}): พนักงาน ${prev.rows.length} คน จ่ายสุทธิรวม ${sum(prev.rows, (r) => r.slip.net)} บาท` : "ไม่มีข้อมูลเดือนก่อนให้เปรียบเทียบ",
+    `ประกันสังคมรวม ${sum(cur.rows, (r) => r.slip.sso)} บาท, เบิกล่วงหน้าหักรวม ${sum(cur.rows, (r) => r.slip.deductions.find((d) => d.label.startsWith("หักเบิก"))?.amount ?? 0)} บาท`,
+    "ตารางรายคน (รหัส | เงินเดือน | สุทธิ | ขาด วัน):",
+    ...cur.rows.map((r) => `${r.code} | ${Math.round(r.slip.earnings[0].amount)} | ${Math.round(r.slip.net)} | ${r.absentDays}`),
+    `ความผิดปกติที่ระบบตรวจพบ: ${anomalies.length ? anomalies.join("; ") : "ไม่พบ"}`,
+  ];
+  const prompt = `${lines.join("\n")}\n\nสรุปสำหรับผู้บริหาร: 1) ภาพรวมต้นทุนเงินเดือนและการเปลี่ยนแปลงจากเดือนก่อน 2) ความผิดปกติที่ควรตรวจก่อนปิดงวด (อธิบายเหตุผลที่เป็นไปได้ แต่ระบุว่าเป็นข้อสันนิษฐาน) 3) ข้อเสนอแนะ ตอบไม่เกิน 300 คำ`;
+  try {
+    const r = await ask(prompt);
+    const { aiReports } = await collections();
+    await aiReports.replaceOne({ _id: `payroll:${month}` }, { kind: "payroll", text: r.text, provider: r.provider, model: r.model, createdAt: new Date().toISOString(), createdBy: me.id }, { upsert: true });
+    await managerAudit(me, "ai.report", `payroll:${month}`, `${r.provider}/${r.model} · แอปมือถือ`);
+    return "";
+  } catch (error) {
+    return error instanceof Error ? error.message : "เรียกใช้ AI ไม่สำเร็จ ลองอีกครั้งภายหลัง";
+  }
+}
+
+// ---- AI provider settings (executives only; keys are stored encrypted, only masks are ever returned) ----
+const PROVIDERS: Record<Provider, { label: string; defaultModel: string }> = {
+  anthropic: { label: "Anthropic (Claude)", defaultModel: "claude-sonnet-5-5" },
+  openai: { label: "OpenAI", defaultModel: "gpt-4o-mini" },
+  gemini: { label: "Google Gemini", defaultModel: "gemini-2.0-flash" },
+};
+const isProvider = (v: unknown): v is Provider => typeof v === "string" && v in PROVIDERS;
+
+export async function aiSettings() {
+  const { settings } = await collections();
+  const doc = (await settings.findOne({ _id: "integrations" })) as IntegrationsLite | null;
+  const used = ((await settings.findOne({ _id: usageId() })) as { calls?: number } | null)?.calls ?? 0;
+  return {
+    active: doc?.activeAi ?? null, limit: doc?.aiMonthlyLimit ?? 100, used,
+    providers: (Object.keys(PROVIDERS) as Provider[]).map((p) => ({ id: p, label: PROVIDERS[p].label, defaultModel: PROVIDERS[p].defaultModel, configured: Boolean(doc?.ai?.[p]), mask: doc?.ai?.[p]?.mask ?? "", model: doc?.ai?.[p]?.model ?? "" })),
+  };
+}
+
+export async function saveAiProviderAs(me: Me, provider: string, apiKey: string, model: string): Promise<string> {
+  if (me.role !== "executive") return "เฉพาะผู้บริหารเท่านั้น";
+  if (!isProvider(provider)) return "ผู้ให้บริการไม่ถูกต้อง";
+  const key = apiKey.trim();
+  if (key.length < 20 || key.length > 400 || /\s/.test(key)) return "API key ไม่ถูกต้อง";
+  const m = (model.trim() || PROVIDERS[provider].defaultModel).slice(0, 80);
+  if (!/^[\w.:\-/]+$/.test(m)) return "ชื่อโมเดลไม่ถูกต้อง";
+  try {
+    if (provider === "anthropic") await post("https://api.anthropic.com/v1/messages", { "x-api-key": key, "anthropic-version": "2023-06-01" }, { model: m, max_tokens: 20, messages: [{ role: "user", content: "ตอบว่า OK" }] });
+    else if (provider === "openai") await post("https://api.openai.com/v1/chat/completions", { Authorization: `Bearer ${key}` }, { model: m, messages: [{ role: "user", content: "ตอบว่า OK" }] });
+    else await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, { "x-goog-api-key": key }, { contents: [{ role: "user", parts: [{ text: "ตอบว่า OK" }] }] });
+  } catch (error) { return error instanceof Error ? error.message : "เชื่อมต่อผู้ให้บริการไม่สำเร็จ"; }
+  const { settings } = await collections();
+  const doc = (await settings.findOne({ _id: "integrations" })) as IntegrationsLite | null;
+  await settings.updateOne({ _id: "integrations" }, { $set: { [`ai.${provider}`]: { keyEnc: encryptSecret(key), mask: maskSecret(key), model: m, updatedAt: new Date().toISOString() }, ...(doc?.activeAi ? {} : { activeAi: provider }) } }, { upsert: true });
+  await managerAudit(me, "integration.save", `ai:${provider}`, `${m} · แอปมือถือ`);
+  return "";
+}
+
+export async function removeAiProviderAs(me: Me, provider: string): Promise<string> {
+  if (me.role !== "executive") return "เฉพาะผู้บริหารเท่านั้น";
+  if (!isProvider(provider)) return "ผู้ให้บริการไม่ถูกต้อง";
+  const { settings } = await collections();
+  await settings.updateOne({ _id: "integrations" }, { $unset: { [`ai.${provider}`]: "" } });
+  const doc = (await settings.findOne({ _id: "integrations" })) as IntegrationsLite | null;
+  if (doc?.activeAi === provider) await settings.updateOne({ _id: "integrations" }, { $unset: { activeAi: "" } });
+  await managerAudit(me, "integration.remove", `ai:${provider}`, "แอปมือถือ");
+  return "";
+}
+
+export async function setAiOptionsAs(me: Me, active: string, limit: number): Promise<string> {
+  if (me.role !== "executive") return "เฉพาะผู้บริหารเท่านั้น";
+  if (!isProvider(active)) return "ผู้ให้บริการไม่ถูกต้อง";
+  if (!Number.isInteger(limit) || limit < 0 || limit > 100000) return "โควตาต้องเป็นจำนวนเต็ม 0-100000 (0 = ไม่จำกัด)";
+  const { settings } = await collections();
+  const doc = (await settings.findOne({ _id: "integrations" })) as IntegrationsLite | null;
+  if (!doc?.ai?.[active]) return "ยังไม่ได้ตั้งค่า API key ของผู้ให้บริการนี้";
+  await settings.updateOne({ _id: "integrations" }, { $set: { activeAi: active, aiMonthlyLimit: limit } });
+  await managerAudit(me, "integration.save", "ai:options", `${active} · ${limit}/เดือน · แอปมือถือ`);
+  return "";
 }
