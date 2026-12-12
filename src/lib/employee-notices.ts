@@ -31,7 +31,7 @@ export async function noticesFor(employee: string, punches: EmployeeActivity["pu
   const assigned = await tasks.find({ employee }).sort({ createdAt: -1 }).limit(20).toArray();
   for (const k of assigned) notices.push({ id: `tk-${k._id}`, title: `มีงานใหม่: ${k.title} · ส่งภายใน ${k.dueDate}`, timestamp: k.createdAt, href: "/tasks" });
 
-  for (const a of news) notices.push({ id: `an-${a._id}`, title: `ข่าวสาร: ${a.title}`, timestamp: a.createdAt, href: "/home" });
+  for (const a of news) notices.push({ id: `an-${a._id}`, title: `ข่าวสาร: ${a.title}`, body: a.body, timestamp: a.createdAt, href: "/home" });
 
   for (const punch of punches) {
     notices.push({ id: `in-${punch.date}`, title: "บันทึกเวลาเข้างานแล้ว", timestamp: punch.checkIn, href: "/attendance" });

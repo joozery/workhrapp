@@ -5,6 +5,7 @@ export type EmployeeNotice = {
   title: string;
   timestamp: string;
   href: string;
+  body?: string;
   read: boolean;
 };
 

@@ -11,11 +11,12 @@ export async function GET(request: NextRequest) {
   return ok({ unread: notices.filter(n => !n.read).length, notices });
 }
 
-/** POST — mark every current notice as read. */
+/** POST — mark every current notice as read, or just one with { id }. */
 export async function POST(request: NextRequest) {
   const me = await apiEmployee(request);
   if (!me) return fail("unauthorized", 401);
-  const unread = (await noticesFor(me._id, await punchesFor(me._id))).filter(n => !n.read);
+  const one = await request.json().then((b: { id?: unknown }) => (typeof b?.id === "string" ? b.id : "")).catch(() => "");
+  const unread = (await noticesFor(me._id, await punchesFor(me._id))).filter(n => !n.read && (!one || n.id === one));
   if (unread.length) {
     const { readNotices } = await collections();
     await readNotices.bulkWrite(unread.map(n => ({
