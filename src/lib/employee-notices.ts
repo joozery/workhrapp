@@ -5,7 +5,7 @@ import type { EmployeeActivity, EmployeeNotice } from "./employee-activity-types
 
 /** Notices shown in the bell: decided leaves/requests, announcements, punches. Shared by the web route and API v1. */
 export async function noticesFor(employee: string, punches: EmployeeActivity["punches"]) {
-  const { leaves, requests, announcements } = await collections();
+  const { leaves, requests, announcements, tasks } = await collections();
   const news = await announcements.find({}).sort({ createdAt: -1 }).limit(10).toArray();
   const [decidedLeaves, decidedRequests] = await Promise.all([
     leaves.find({ employee, status: { $ne: "pending" } }).sort({ decidedAt: -1 }).limit(30).toArray(),
@@ -27,6 +27,9 @@ export async function noticesFor(employee: string, punches: EmployeeActivity["pu
       href: request.kind === "advance" ? "/requests" : "/documents",
     })),
   ];
+
+  const assigned = await tasks.find({ employee }).sort({ createdAt: -1 }).limit(20).toArray();
+  for (const k of assigned) notices.push({ id: `tk-${k._id}`, title: `มีงานใหม่: ${k.title} · ส่งภายใน ${k.dueDate}`, timestamp: k.createdAt, href: "/tasks" });
 
   for (const a of news) notices.push({ id: `an-${a._id}`, title: `ข่าวสาร: ${a.title}`, timestamp: a.createdAt, href: "/home" });
 

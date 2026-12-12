@@ -2,6 +2,7 @@ import "server-only";
 import { isValidThaiId } from "./thai-id";
 import { randomBytes } from "node:crypto";
 import { addDays, todayBangkok, weekday } from "./attendance";
+import { sendPush } from "./push";
 import { managerAudit } from "./audit";
 import { hashPassword } from "./password";
 import { collections, isDuplicateKey, type EmployeeDoc, type LeaveDoc, type LeaveType, type RequestDoc } from "./mongodb";
@@ -25,6 +26,7 @@ export async function createTaskAs(me: Me, f: FormData, via = "แอปมื�
   const now = new Date().toISOString();
   await tasks.insertOne({ _id: rid("t"), title, description: text(f, "description").slice(0, 1000), employee, assignedBy: me.id, priority: priority as "low", dueDate: due, status: "todo", createdAt: now, updatedAt: now });
   await managerAudit(me, "task.create", title, via);
+  void sendPush([employee], "มีงานใหม่", `${title} · ส่งภายใน ${due}`);
   return "";
 }
 
