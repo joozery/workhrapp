@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-/** POST { code, password, prefix, firstName, lastName, nickname?, position, branchId, startDate, phone?, dayOff, shiftStart?, shiftEnd?, salary?, positionAllowance? } */
+/** POST { code, password, prefix, firstName, lastName, nickname?, position, branchId, startDate, phone?, dayOff, shiftStart?, shiftEnd?, salary? } */
 export async function POST(request: NextRequest) {
   const me = await apiManager(request);
   if (!me) return fail("กรุณาเข้าสู่ระบบใหม่", 401);

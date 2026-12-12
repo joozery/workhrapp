@@ -63,7 +63,7 @@ export async function createAdvanceForAs(me: Me, f: FormData, via = "แอป�
   const emp = await employees.findOne({ _id: text(f, "employee"), active: true });
   if (!emp) return "ไม่พบพนักงานคนนี้";
   if (!Number.isFinite(amount) || amount <= 0) return "กรุณาระบุจำนวนเงินให้ถูกต้อง";
-  if (amount > emp.salary + emp.positionAllowance) return "จำนวนเงินเกินรายได้ต่อเดือนของพนักงาน";
+  if (amount > emp.salary) return "จำนวนเงินเกินรายได้ต่อเดือนของพนักงาน";
   const now = new Date().toISOString();
   const approveNow = f.get("approveNow") === "on";
   const doc: RequestDoc = { _id: rid("r"), employee: emp._id, kind: "advance", status: approveNow ? "approved" : "pending", createdAt: now, amount: Math.round(amount), note: text(f, "note").slice(0, 300), ...(approveNow ? { decidedBy: me.id, decidedAt: now } : {}) };
@@ -105,15 +105,15 @@ export async function createOtherRequestForAs(me: Me, kind: "punch" | "slip" | "
 type Fields = Omit<EmployeeDoc, "_id" | "code" | "active" | "passwordHash">;
 function parseEmployee(f: FormData): { error: string; fields?: undefined } | { error?: undefined; fields: Fields } {
   const prefix = text(f, "prefix"), firstName = text(f, "firstName"), lastName = text(f, "lastName"), position = text(f, "position");
-  const salary = Number(text(f, "salary")), allowance = Number(text(f, "positionAllowance") || 0), diligence = Number(text(f, "diligenceAllowance") || 0), dayOff = Number(text(f, "dayOff"));
+  const salary = Number(text(f, "salary")), diligence = Number(text(f, "diligenceAllowance") || 0), dayOff = Number(text(f, "dayOff"));
   const startDate = text(f, "startDate"), shiftStart = text(f, "shiftStart"), shiftEnd = text(f, "shiftEnd");
   if (!prefix || !firstName || !lastName) return { error: "กรุณาระบุคำนำหน้า ชื่อ และนามสกุล" };
   if (!position) return { error: "กรุณาระบุตำแหน่ง" };
   if (!isDate(startDate)) return { error: "กรุณาเลือกวันเริ่มงาน" };
-  if (!Number.isFinite(salary) || salary < 0 || !Number.isFinite(allowance) || allowance < 0 || !Number.isFinite(diligence) || diligence < 0) return { error: "เงินเดือน ค่าตำแหน่ง หรือเบี้ยขยันไม่ถูกต้อง" };
+  if (!Number.isFinite(salary) || salary < 0 || !Number.isFinite(diligence) || diligence < 0) return { error: "เงินเดือนหรือเบี้ยขยันไม่ถูกต้อง" };
   if (!Number.isInteger(dayOff) || dayOff < 0 || dayOff > 6) return { error: "วันหยุดประจำสัปดาห์ไม่ถูกต้อง" };
   if ((shiftStart && !isTime(shiftStart)) || (shiftEnd && !isTime(shiftEnd))) return { error: "เวลาทำงานไม่ถูกต้อง" };
-  const fields = { prefix, firstName, lastName, nickname: text(f, "nickname"), position, branchId: text(f, "branchId"), startDate, salary, positionAllowance: allowance, diligenceAllowance: diligence, phone: text(f, "phone").slice(0, 30), dayOff, ...(shiftStart && shiftEnd ? { shiftStart, shiftEnd } : {}) };
+  const fields = { prefix, firstName, lastName, nickname: text(f, "nickname"), position, branchId: text(f, "branchId"), startDate, salary, diligenceAllowance: diligence, phone: text(f, "phone").slice(0, 30), dayOff, ...(shiftStart && shiftEnd ? { shiftStart, shiftEnd } : {}) };
   return { fields };
 }
 

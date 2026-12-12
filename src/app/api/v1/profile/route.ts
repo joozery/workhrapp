@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     nickname: me.nickname, position: me.position, branch: me.branch?.name ?? "", code: me.code,
     startDate: me.startDate, tenure: tenureText(tenure(me.startDate, todayBangkok())),
     phone: me.phone || "", idCard: maskIdCard(secret?.idCard),
-    salary: me.salary, positionAllowance: me.positionAllowance, diligenceAllowance: me.diligenceAllowance ?? 0,
+    salary: me.salary, diligenceAllowance: me.diligenceAllowance ?? 0,
     bank: [me.bankName, maskAccount(secret?.bankAccount)].filter(Boolean).join(" "),
     hasPhoto: Boolean(secret?.photo),
   });

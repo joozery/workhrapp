@@ -10,7 +10,7 @@ export type ReadNoticeDoc = { employee: string; id: string };
 // Documents below are owned by the HR dashboard (../hrdashboard/src/lib/db.ts); keep the shapes in sync.
 export type EmployeeDoc = {
   _id: string; code: string; prefix: string; firstName: string; lastName: string; nickname: string;
-  position: string; branchId: string; startDate: string; salary: number; positionAllowance: number; diligenceAllowance?: number;
+  position: string; branchId: string; startDate: string; salary: number; positionAllowance?: number; /* retired */ diligenceAllowance?: number;
   phone: string; dayOff: number; active: boolean; shiftStart?: string; shiftEnd?: string; pdpaConsent?: { version: string; at: string };
   idCard?: string; bankName?: string; bankAccount?: string;
   department?: string; emergencyName?: string; emergencyPhone?: string; emergencyRelation?: string;

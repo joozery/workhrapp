@@ -28,10 +28,9 @@ export function EmployeeFields({ v, branches, seesPay = true }: { v?: Partial<Em
       {seesPay ? (
         <div className="m-row2">
           <Field label="เงินเดือน"><input type="number" name="salary" min={0} defaultValue={v?.salary ?? 0} inputMode="decimal" required /></Field>
-          <Field label="ค่าตำแหน่ง"><input type="number" name="positionAllowance" min={0} defaultValue={v?.positionAllowance ?? 0} inputMode="decimal" /></Field>
           <Field label="เบี้ยขยัน"><input type="number" name="diligenceAllowance" min={0} step="0.01" defaultValue={v?.diligenceAllowance ?? 0} inputMode="decimal" /></Field>
         </div>
-      ) : <><input type="hidden" name="salary" value={v?.salary ?? 0} /><input type="hidden" name="positionAllowance" value={v?.positionAllowance ?? 0} /><input type="hidden" name="diligenceAllowance" value={v?.diligenceAllowance ?? 0} /></>}
+      ) : <><input type="hidden" name="salary" value={v?.salary ?? 0} /><input type="hidden" name="diligenceAllowance" value={v?.diligenceAllowance ?? 0} /></>}
     </>
   );
 }

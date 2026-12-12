@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     startDate: e.startDate, phone: e.phone ?? "", dayOff: e.dayOff, shiftStart: e.shiftStart ?? "", shiftEnd: e.shiftEnd ?? "", active: e.active,
     department: e.department ?? "", idCard: e.idCard ?? "", bankName: e.bankName ?? "", bankAccount: e.bankAccount ?? "",
     emergencyName: e.emergencyName ?? "", emergencyPhone: e.emergencyPhone ?? "", emergencyRelation: e.emergencyRelation ?? "",
-    ...((await canSeePay(me.role)) ? { salary: e.salary, positionAllowance: e.positionAllowance, diligenceAllowance: e.diligenceAllowance ?? 0 } : {}),
+    ...((await canSeePay(me.role)) ? { salary: e.salary, diligenceAllowance: e.diligenceAllowance ?? 0 } : {}),
   });
 }
 

@@ -60,7 +60,7 @@ export async function overviewExtra(role: Role) {
 
   return {
     headcount: { total: staff.length, branches: branchList.map((b) => ({ id: b._id, name: b.name, count: staff.filter((e) => e.branchId === b._id).length })) },
-    ...(seesPay ? { payrollBase: staff.reduce((s, e) => s + e.salary + e.positionAllowance, 0) } : {}),
+    ...(seesPay ? { payrollBase: staff.reduce((s, e) => s + e.salary, 0) } : {}),
     alerts, leaveAlerts,
   };
 }

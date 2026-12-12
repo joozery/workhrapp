@@ -58,7 +58,6 @@ export default async function ProfilePage() {
         icon={Wallet}
         rows={[
           { label: "เงินเดือน", value: `${baht(employee.salary)} บาท` },
-          { label: "ค่าตำแหน่ง", value: `${baht(employee.positionAllowance)} บาท` },
           { label: "เบี้ยขยัน", value: `${baht(employee.diligenceAllowance ?? 0)} บาท` },
           { label: "บัญชีรับเงินเดือน", value: bank },
         ]}

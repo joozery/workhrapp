@@ -8,14 +8,14 @@ import { SAFE, fullName } from "./manager-data";
 export const PAYROLL = { ssoRate: 0.05, ssoMinBase: 1650, ssoMaxBase: 17500, deductAbsentDays: true, daysPerMonth: 30 } as const;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export type PayslipInput = { salary: number; allowance: number; commission: number; otherEarnings: number; bonus?: number; diligence?: number; tax?: number; otherDeductions: number; advances: number; absentDays: number; lateCount?: number; lateDeduction?: number };
+export type PayslipInput = { salary: number; commission: number; otherEarnings: number; bonus?: number; diligence?: number; tax?: number; otherDeductions: number; advances: number; absentDays: number; lateCount?: number; lateDeduction?: number };
 
 export function computePayslip(i: PayslipInput): PayslipData {
-  const ssoBase = Math.min(PAYROLL.ssoMaxBase, Math.max(PAYROLL.ssoMinBase, i.salary + i.allowance));
+  const ssoBase = Math.min(PAYROLL.ssoMaxBase, Math.max(PAYROLL.ssoMinBase, i.salary));
   const sso = Math.round(ssoBase * PAYROLL.ssoRate);
   const absentDeduction = PAYROLL.deductAbsentDays ? round2((i.salary / PAYROLL.daysPerMonth) * i.absentDays) : 0;
   const earnings = [
-    { label: "เงินเดือน", amount: i.salary }, { label: "ค่าตำแหน่ง", amount: i.allowance }, { label: "ค่าคอมมิชชั่น", amount: i.commission },
+    { label: "ค่าคอมมิชชั่น", amount: i.commission }, { label: "เงินเดือน", amount: i.salary },
     ...((i.diligence ?? 0) > 0 ? [{ label: "เบี้ยขยัน", amount: i.diligence ?? 0 }] : []),
     ...((i.bonus ?? 0) > 0 ? [{ label: "โบนัส", amount: i.bonus ?? 0 }] : []),
     { label: "รายได้อื่นๆ", amount: i.otherEarnings },
@@ -96,7 +96,7 @@ export async function getPayroll(ym: string) {
     const lates = lateCountFor(e, punchRows, lateCfg);
     const lateDeduction = Math.max(0, lates - lateCfg.freeCount) * lateCfg.penalty;
     const slip = computePayslip({
-      salary: e.salary, allowance: e.positionAllowance, commission: adj?.commission ?? 0, otherEarnings: adj?.otherEarnings ?? 0, otherDeductions: adj?.otherDeductions ?? 0,
+      salary: e.salary, commission: adj?.commission ?? 0, otherEarnings: adj?.otherEarnings ?? 0, otherDeductions: adj?.otherDeductions ?? 0,
       bonus: adj?.bonus ?? 0, diligence: adj?.diligence ?? e.diligenceAllowance ?? 0, tax: adj?.tax ?? 0, absentDays, lateCount: lates, lateDeduction,
       advances: advRows.filter((r) => r.employee === e._id).reduce((s, r) => s + (r.amount ?? 0), 0),
     });

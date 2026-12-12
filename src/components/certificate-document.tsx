@@ -10,7 +10,7 @@ type Props = { employee: CurrentEmployee; idCard?: string; workedDays: number; s
 export function CertificateDocument({ employee: e, idCard, workedDays, since, kind, docs, assetRequestId }: Props) {
   const today = todayBangkok();
   const t = tenure(e.startDate, today);
-  const income = e.salary + e.positionAllowance;
+  const income = e.salary;
   const { company, signer } = docs;
   const text = docs.certificate[kind];
   const assetQuery = `?request=${encodeURIComponent(assetRequestId)}`;
@@ -25,7 +25,7 @@ export function CertificateDocument({ employee: e, idCard, workedDays, since, ki
     since: thaiDate(since < e.startDate ? e.startDate : since),
     workedDays: String(workedDays),
     salary: baht(e.salary),
-    allowanceText: e.positionAllowance > 0 ? ` และค่าตำแหน่งเดือนละ ${baht(e.positionAllowance)} บาท` : "",
+    allowanceText: "",
     income: baht(income),
     incomeText: bahtText(income),
     today: thaiDate(today),

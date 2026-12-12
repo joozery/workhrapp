@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     emergency: e.emergencyName ? { name: e.emergencyName, phone: e.emergencyPhone ?? "", relation: e.emergencyRelation ?? "" } : null,
     pdpaConsent: e.pdpaConsent?.at ?? null, department: e.department ?? "", me: { role: me.role },
     startDate: e.startDate, tenure: tenureText(tenure(e.startDate, today)), phone: e.phone ?? "", shiftStart, shiftEnd,
-    ...(seesPay ? { salary: e.salary, positionAllowance: e.positionAllowance, diligenceAllowance: e.diligenceAllowance ?? 0 } : {}),
+    ...(seesPay ? { salary: e.salary, diligenceAllowance: e.diligenceAllowance ?? 0 } : {}),
     leaveUsed: { annual: used("annual"), sick: used("sick"), personal: used("personal"), other: used("other") },
     tasks: taskRows.map((t) => ({ id: t._id, title: t.title, dueDate: t.dueDate })),
     history: records.toReversed().slice(0, 14).map((d) => ({ date: d.date, status: d.status, checkIn: d.checkIn ?? null, checkOut: d.checkOut ?? null, lateMinutes: d.lateMinutes })),
