@@ -60,9 +60,9 @@ export async function POST(request: NextRequest) {
 
   const { passkeys, challenges, readNotices } = await collections();
   const rpID = origin.hostname;
-  if (body.action === "read-notices") {
+  if (body.action === "read-notices" || (body.action === "read-notice" && typeof body.id === "string")) {
     const currentNotices = await noticesFor(session.employee, await punchesFor(session.employee));
-    const unread = currentNotices.filter(notice => !notice.read);
+    const unread = currentNotices.filter(notice => !notice.read && (body.action === "read-notices" || notice.id === body.id));
     if (unread.length) {
       await readNotices.bulkWrite(unread.map(notice => ({
         updateOne: {
