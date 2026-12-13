@@ -48,6 +48,7 @@ export const AUDIT_ACTIONS = {
   "integration.save": "ตั้งค่าการเชื่อมต่อ/API",
   "integration.remove": "ลบการเชื่อมต่อ/API",
   "ai.report": "สร้างรายงานด้วย AI",
+  "ai.chat": "ถามข้อมูลพนักงานด้วย AI",
   "announcement.create": "ประกาศข่าวสาร",
   "announcement.delete": "ลบข่าวสาร",
   "task.create": "มอบหมายงาน",

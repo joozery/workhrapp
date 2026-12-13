@@ -1,7 +1,9 @@
 import "server-only";
 import { monthRecords, summarize, todayBangkok } from "./attendance";
 import { managerAudit } from "./audit";
+import { canSeePay } from "./current-manager";
 import { getPayroll } from "./manager-payroll";
+import { pendingCounts, SAFE } from "./manager-data";
 import { collections } from "./mongodb";
 import { decryptSecret, encryptSecret, maskSecret } from "./secrets";
 
@@ -30,7 +32,7 @@ async function activeAi() {
   return { provider, apiKey, model: entry.model, limit: doc?.aiMonthlyLimit ?? 100 };
 }
 
-async function ask(prompt: string) {
+async function ask(prompt: string, system: string = SYSTEM) {
   const cfg = await activeAi();
   if (!cfg) throw new Error("ยังไม่ได้ตั้งค่า API key ของ AI (ผู้บริหารตั้งค่าที่ HR Dashboard › ตั้งค่า › เชื่อมต่อ/API)");
   const { settings } = await collections();
@@ -39,13 +41,13 @@ async function ask(prompt: string) {
   await settings.updateOne({ _id: usageId() }, { $inc: { calls: 1 } } as never, { upsert: true });
   let text: string | undefined;
   if (cfg.provider === "anthropic") {
-    const j = await post("https://api.anthropic.com/v1/messages", { "x-api-key": cfg.apiKey, "anthropic-version": "2023-06-01" }, { model: cfg.model, max_tokens: 1500, system: SYSTEM, messages: [{ role: "user", content: prompt }] });
+    const j = await post("https://api.anthropic.com/v1/messages", { "x-api-key": cfg.apiKey, "anthropic-version": "2023-06-01" }, { model: cfg.model, max_tokens: 1500, system, messages: [{ role: "user", content: prompt }] });
     text = j.content?.find((c: { type: string }) => c.type === "text")?.text;
   } else if (cfg.provider === "openai") {
-    const j = await post("https://api.openai.com/v1/chat/completions", { Authorization: `Bearer ${cfg.apiKey}` }, { model: cfg.model, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] });
+    const j = await post("https://api.openai.com/v1/chat/completions", { Authorization: `Bearer ${cfg.apiKey}` }, { model: cfg.model, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] });
     text = j.choices?.[0]?.message?.content;
   } else {
-    const j = await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, { "x-goog-api-key": cfg.apiKey }, { systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts: [{ text: prompt }] }] });
+    const j = await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, { "x-goog-api-key": cfg.apiKey }, { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: prompt }] }] });
     text = j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("");
   }
   if (!text?.trim()) throw new Error("AI ไม่ได้ส่งข้อความกลับมา");
@@ -201,4 +203,76 @@ export async function setAiOptionsAs(me: Me, active: string, limit: number): Pro
   await settings.updateOne({ _id: "integrations" }, { $set: { activeAi: active, aiMonthlyLimit: limit } });
   await managerAudit(me, "integration.save", "ai:options", `${active} · ${limit}/เดือน · แอปมือถือ`);
   return "";
+}
+
+// ---- Chat about employee data -------------------------------------------------------------------------------------
+const CHAT_SYSTEM = "คุณเป็นผู้ช่วยฝ่ายบุคคลของร้านยางรถยนต์ ตอบเป็นภาษาไทย กระชับ ชัดเจน ใช้ข้อมูลที่ให้มาเท่านั้น ห้ามเดาหรือแต่งตัวเลข ถ้าข้อมูลไม่พอให้บอกตรงๆ ว่าไม่มีข้อมูลนั้น ในข้อมูล พนักงานแต่ละคนอ้างด้วยรหัส (เช่น EMP001) ให้อ้างถึงด้วยรหัสเดิมเท่านั้น ห้ามเดาชื่อจริง ถ้าถามจัดอันดับให้แสดงเป็นรายการเรียงลำดับพร้อมตัวเลข ตอบเป็นข้อเสนอแนะประกอบการตัดสินใจ ไม่ใช่ข้อสรุปขั้นสุดท้าย";
+const DAY = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+/** Compact snapshot, one line per active employee identified by code only (no names, ID numbers, bank data or phones). */
+async function chatContext(canPay: boolean) {
+  const today = todayBangkok();
+  const month = today.slice(0, 7), prev = prevMonth(month), year = today.slice(0, 4);
+  const { employees, branches, punches, leaves, holidays, settings, tasks, employeeRecords } = await collections();
+  const [staff, branchList, punchRows, leaveRows, holidayRows, work, yearLeaves, monthTasks, recs, counts, payroll] = await Promise.all([
+    employees.find({ active: true }, { projection: SAFE }).sort({ code: 1 }).toArray(),
+    branches.find().toArray(),
+    punches.find({ date: { $gte: `${prev}-01`, $lte: `${month}-31` } }).toArray(),
+    leaves.find({ status: "approved", startDate: { $lte: `${month}-31` }, endDate: { $gte: `${prev}-01` } }).toArray(),
+    holidays.find({ _id: { $gte: `${prev}-01`, $lte: `${month}-31` } }).toArray(),
+    settings.findOne({ _id: "work" }),
+    leaves.find({ status: "approved", startDate: { $gte: `${year}-01-01`, $lte: `${year}-12-31` } }, { projection: { employee: 1, type: 1, days: 1 } }).toArray(),
+    tasks.find({ dueDate: { $gte: `${month}-01`, $lte: `${month}-31` } }, { projection: { employee: 1, status: 1, dueDate: 1 } }).toArray(),
+    employeeRecords.find({ kind: { $in: ["appraisal", "warning"] } }).sort({ date: -1 }).limit(300).toArray(),
+    pendingCounts(),
+    canPay ? getPayroll(month) : Promise.resolve(undefined),
+  ]);
+  const hol = new Set(holidayRows.map((h) => h._id));
+  const defaultShift = typeof work?.shiftStart === "string" ? work.shiftStart : "08:30";
+  const branchName = new Map(branchList.map((b) => [b._id, b.name]));
+  const pay = new Map((payroll?.rows ?? []).map((r) => [r.employeeId, r]));
+  const att = (e: (typeof staff)[number], ym: string) => {
+    const s = summarize(monthRecords(e, ym, today, punchRows.filter((p) => p.employee === e._id), leaveRows.filter((l) => l.employee === e._id), hol, e.shiftStart ?? defaultShift));
+    return `ทำงาน ${s.worked} วัน สาย ${s.late} ครั้ง/${s.lateMinutes} นาที ขาด ${s.absent} ลา ${s.leave}`;
+  };
+  const lines = staff.map((e) => {
+    const used = (type: string) => yearLeaves.filter((l) => l.employee === e._id && l.type === type).reduce((s, l) => s + l.days, 0);
+    const t = monthTasks.filter((x) => x.employee === e._id);
+    const r = recs.filter((x) => x.employee === e._id).slice(0, 2).map((x) => `${x.date} ${x.kind === "appraisal" ? `ประเมิน ${x.score}/5` : "ใบเตือน"}`).join(", ");
+    const p = pay.get(e._id);
+    return [
+      `${e.code} | ${e.position} | สาขา${branchName.get(e.branchId) ?? "-"} | เริ่ม ${e.startDate} | หยุดวัน${DAY[e.dayOff]}`,
+      `เดือนนี้: ${att(e, month)}`, `เดือนก่อน: ${att(e, prev)}`,
+      `ลาปีนี้(อนุมัติ): ป่วย ${used("sick")} กิจ ${used("personal")} อื่นๆ ${used("other")} วัน`,
+      `งานเดือนนี้: ${t.length} งาน เสร็จ ${t.filter((x) => x.status === "done").length} เกินกำหนด ${t.filter((x) => x.status !== "done" && x.dueDate < today).length}`,
+      r ? `ประวัติ: ${r}` : "",
+      canPay ? `เงินเดือน ${Math.round(e.salary)} บาท${p ? ` · สุทธิเดือนนี้ ${Math.round(p.slip.net)}` : ""}` : "",
+    ].filter(Boolean).join(" ; ");
+  });
+  const codeName = new Map(staff.map((e) => [e.code, `${e.prefix}${e.firstName} ${e.lastName}`]));
+  return { codeName, text: [`วันนี้ ${today} (เดือน ${month}) พนักงานที่ทำงานอยู่ ${staff.length} คน`, `ใบลารออนุมัติ ${counts.leave} รายการ, คำขออื่นรออนุมัติ ${counts.request} รายการ`, "รายชื่อพนักงาน (หนึ่งบรรทัดต่อคน):", ...lines].join("\n") };
+}
+
+function nameCodes(answer: string, codeName: Map<string, string>) {
+  const codes = [...codeName.keys()].sort((a, b) => b.length - a.length);
+  if (codes.length === 0) return answer;
+  const re = new RegExp(`\\b(${codes.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "g");
+  return answer.replace(re, (c) => `${codeName.get(c)} (${c})`);
+}
+
+/** One question about the employee data. Counts as one AI call. Returns { answer } or { error }. */
+export async function chatAs(me: Me, history: { role: string; content: string }[], question: string): Promise<{ answer?: string; error?: string }> {
+  const q = question.trim();
+  if (!q) return { error: "กรุณาพิมพ์คำถาม" };
+  if (q.length > 500) return { error: "คำถามยาวเกินไป (ไม่เกิน 500 ตัวอักษร)" };
+  const turns = history.slice(-8).filter((t) => (t.role === "user" || t.role === "assistant") && typeof t.content === "string");
+  try {
+    const ctx = await chatContext(await canSeePay(me.role));
+    const convo = turns.map((t) => `${t.role === "user" ? "ผู้ใช้" : "ผู้ช่วย"}: ${t.content.slice(0, 1500)}`).join("\n");
+    const r = await ask(`ข้อมูลบริษัทล่าสุด:\n${ctx.text}\n\n${convo ? `บทสนทนาก่อนหน้า:\n${convo}\n\n` : ""}คำถามล่าสุดของผู้ใช้: ${q}`, CHAT_SYSTEM);
+    await managerAudit(me, "ai.chat", undefined, `${q.slice(0, 120)} · แอปมือถือ`);
+    return { answer: nameCodes(r.text, ctx.codeName) };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "เรียกใช้ AI ไม่สำเร็จ ลองอีกครั้งภายหลัง" };
+  }
 }
