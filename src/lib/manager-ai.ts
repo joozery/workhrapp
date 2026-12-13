@@ -147,7 +147,7 @@ export async function generatePayrollReportAs(me: Me, month: string): Promise<st
 const PROVIDERS: Record<Provider, { label: string; defaultModel: string }> = {
   anthropic: { label: "Anthropic (Claude)", defaultModel: "claude-sonnet-5-5" },
   openai: { label: "OpenAI", defaultModel: "gpt-4o-mini" },
-  gemini: { label: "Google Gemini", defaultModel: "gemini-2.0-flash" },
+  gemini: { label: "Google Gemini", defaultModel: "gemini-3.8-flash" },
 };
 const isProvider = (v: unknown): v is Provider => typeof v === "string" && v in PROVIDERS;
 
