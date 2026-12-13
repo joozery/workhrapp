@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Box, Button, Card, Dialog, Flex, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Card, Flex, Text } from "@radix-ui/themes";
 import { Bell, ChevronRight } from "lucide-react";
 import { thaiShortDate, thaiWorkDate, thaiWorkTime } from "@/lib/format";
 import type { EmployeeActivity, EmployeeNotice } from "@/lib/employee-activity-types";
@@ -25,7 +25,6 @@ export function EmployeeNotifications() {
     }
   }
 
-  const [news, setNews] = useState<EmployeeNotice | null>(null);
 
   /** Tapping a notice reads just that one; the list then reflects it and the bell badge drops by one. */
   async function markOne(id: string) {
@@ -40,14 +39,6 @@ export function EmployeeNotifications() {
 
   return (
     <Box px="4" pb="4">
-      <Dialog.Root open={news !== null} onOpenChange={open => { if (!open) setNews(null); }}>
-        <Dialog.Content maxWidth="440px">
-          <Dialog.Title>{news?.title.replace("ข่าวสาร: ", "")}</Dialog.Title>
-          <Dialog.Description size="1" color="gray">{news ? when(news) : ""}</Dialog.Description>
-          <Text as="p" size="3" mt="3" style={{ whiteSpace: "pre-wrap" }}>{news?.body}</Text>
-          <Flex justify="end" mt="4"><Dialog.Close><Button variant="soft">ปิด</Button></Dialog.Close></Flex>
-        </Dialog.Content>
-      </Dialog.Root>
       {loadError && <Text color="red" role="alert">โหลดการแจ้งเตือนไม่ได้</Text>}
       {!activity && !loadError && <Text role="status">กำลังโหลดการแจ้งเตือน…</Text>}
       {activity && !activity.signedIn && (
@@ -74,11 +65,7 @@ export function EmployeeNotifications() {
                 <ChevronRight size={16} aria-hidden="true" />
               </Flex>
             );
-            return notice.id.startsWith("an-") ? (
-              <Card key={notice.id} asChild>
-                <button type="button" style={{ textAlign: "left", width: "100%" }} onClick={() => { setNews(notice); if (!notice.read) void markOne(notice.id); }}>{inner}</button>
-              </Card>
-            ) : (
+            return (
               <Card key={notice.id} asChild>
                 <Link href={notice.href} onClick={() => { if (!notice.read) void markOne(notice.id); }}>{inner}</Link>
               </Card>
