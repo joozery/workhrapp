@@ -260,18 +260,55 @@ function nameCodes(answer: string, codeName: Map<string, string>) {
   return answer.replace(re, (c) => `${codeName.get(c)} (${c})`);
 }
 
-/** One question about the employee data. Counts as one AI call. Returns { answer } or { error }. */
-export async function chatAs(me: Me, history: { role: string; content: string }[], question: string): Promise<{ answer?: string; error?: string }> {
+async function employeeNames() {
+  const { employees } = await collections();
+  const rows = await employees.find({}, { projection: { code: 1, prefix: 1, firstName: 1, lastName: 1 } }).toArray();
+  return new Map(rows.map((e) => [e.code, `${e.prefix}${e.firstName} ${e.lastName}`]));
+}
+
+const KEEP_MS = 30 * 86400e3;
+
+/** Chats of the signed-in manager, newest first. Chats untouched for 30 days are deleted here. */
+export async function listChatsAs(me: Me) {
+  const { aiChats } = await collections();
+  await aiChats.deleteMany({ updatedAt: { $lt: new Date(Date.now() - KEEP_MS).toISOString() } });
+  const rows = await aiChats.find({ user: me.id }, { projection: { title: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(40).toArray();
+  return rows.map((c) => ({ id: c._id, title: c.title, updatedAt: c.updatedAt }));
+}
+
+/** Messages of one chat with names put back next to the stored employee codes. Only the owner can read it. */
+export async function loadChatAs(me: Me, id: string) {
+  const { aiChats } = await collections();
+  const chat = await aiChats.findOne({ _id: id, user: me.id });
+  if (!chat) return [];
+  const names = await employeeNames();
+  return chat.messages.map((m) => ({ role: m.role, content: m.role === "assistant" ? nameCodes(m.content, names) : m.content }));
+}
+
+export async function deleteChatAs(me: Me, id: string) {
+  const { aiChats } = await collections();
+  await aiChats.deleteOne({ _id: id, user: me.id });
+}
+
+/** One question in a stored chat (chatId empty = new chat). Counts as one AI call. Returns { chatId, answer } or { error }. */
+export async function chatAs(me: Me, chatId: string, question: string): Promise<{ chatId?: string; answer?: string; error?: string }> {
   const q = question.trim();
   if (!q) return { error: "กรุณาพิมพ์คำถาม" };
   if (q.length > 500) return { error: "คำถามยาวเกินไป (ไม่เกิน 500 ตัวอักษร)" };
-  const turns = history.slice(-8).filter((t) => (t.role === "user" || t.role === "assistant") && typeof t.content === "string");
   try {
+    const { aiChats } = await collections();
+    const prior = chatId ? await aiChats.findOne({ _id: chatId, user: me.id }) : null;
+    const turns = (prior?.messages ?? []).slice(-8);
     const ctx = await chatContext(await canSeePay(me.role));
     const convo = turns.map((t) => `${t.role === "user" ? "ผู้ใช้" : "ผู้ช่วย"}: ${t.content.slice(0, 1500)}`).join("\n");
     const r = await ask(`ข้อมูลบริษัทล่าสุด:\n${ctx.text}\n\n${convo ? `บทสนทนาก่อนหน้า:\n${convo}\n\n` : ""}คำถามล่าสุดของผู้ใช้: ${q}`, CHAT_SYSTEM);
-    await managerAudit(me, "ai.chat", undefined, `${q.slice(0, 120)} · แอปมือถือ`);
-    return { answer: nameCodes(r.text, ctx.codeName) };
+    const now = new Date().toISOString();
+    const add = [{ role: "user" as const, content: q, at: now }, { role: "assistant" as const, content: r.text, at: now }];
+    let id = prior?._id ?? "";
+    if (prior) await aiChats.updateOne({ _id: prior._id }, { $push: { messages: { $each: add, $slice: -60 } }, $set: { updatedAt: now } });
+    else { id = `c${Date.now().toString(36)}${Math.random().toString(16).slice(2, 8)}`; await aiChats.insertOne({ _id: id, user: me.id, title: q.slice(0, 60), messages: add, createdAt: now, updatedAt: now }); }
+    await managerAudit(me, "ai.chat", id, `${q.slice(0, 120)} · แอปมือถือ`);
+    return { chatId: id, answer: nameCodes(r.text, ctx.codeName) };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "เรียกใช้ AI ไม่สำเร็จ ลองอีกครั้งภายหลัง" };
   }

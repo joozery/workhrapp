@@ -24,6 +24,7 @@ export type RecordKind = keyof typeof RECORD_KINDS;
 type FileRefDoc = { key: string; name: string; type: string; size: number };
 export type EmployeeFileDoc = { id: string; kind: keyof typeof EMPLOYEE_DOC_KINDS; title: string; file: FileRefDoc; uploadedAt: string; uploadedBy: string };
 export type EmployeeRecordDoc = { _id: string; employee: string; kind: RecordKind; date: string; text: string; score?: number; by: string; createdAt: string };
+export type AiChatDoc = { _id: string; user: string; title: string; messages: { role: "user" | "assistant"; content: string; at: string }[]; createdAt: string; updatedAt: string };
 export type AiReportDoc = { _id: string; kind: "perf" | "payroll"; text: string; provider: string; model: string; createdAt: string; createdBy: string };
 export type BranchDoc = { _id: string; name: string; commissionRate: number };
 export type LeaveType = "annual" | "sick" | "personal" | "other";
@@ -114,6 +115,7 @@ export async function collections() {
     users: db.collection<DashboardUserDoc>("dashboardUsers"),
     employeeRecords: db.collection<EmployeeRecordDoc>("employeeRecords"),
     aiReports: db.collection<AiReportDoc>("aiReports"),
+    aiChats: db.collection<AiChatDoc>("aiChats"),
   };
 }
 
