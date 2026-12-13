@@ -8,7 +8,8 @@ import { RequestsClient } from "./requests-client";
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
 export const instant = false;
 
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: PageProps<"/requests">) {
+  const { tab } = await searchParams;
   const me = await requireEmployee();
   const { leaves, requests } = await collections();
   const today = todayBangkok();
@@ -25,6 +26,7 @@ export default async function RequestsPage() {
     <>
       <PageHeader title="ลางาน / เบิกเงิน" subtitle="ยื่นคำขอและติดตามสถานะ" />
       <RequestsClient
+        initialTab={tab === "leave" || tab === "fix" ? tab : "advance"}
         today={today}
         balances={balances}
         salary={Math.floor((me.salary * advancePct) / 100)}

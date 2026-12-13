@@ -35,7 +35,7 @@ function useSubmit(onDone: () => void) {
 type Balance = { type: string; quota: number; used: number };
 
 type FixRow = { id: string; date: string; checkIn: string; checkOut: string; reason: string; status: Status; decisionNote?: string };
-export function RequestsClient({ today, salary, balances, leaves, advances, fixes }: { today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; fixes: FixRow[] }) {
+export function RequestsClient({ initialTab, today, salary, balances, leaves, advances, fixes }: { initialTab: "advance" | "leave" | "fix"; today: string; salary: number; balances: Balance[]; leaves: LeaveRow[]; advances: AdvanceRow[]; fixes: FixRow[] }) {
   const [advOpen, setAdvOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [amount, setAmount] = useState("");
@@ -53,7 +53,7 @@ export function RequestsClient({ today, salary, balances, leaves, advances, fixe
 
   return (
     <Box px="4">
-      <Tabs.Root defaultValue="advance">
+      <Tabs.Root key={initialTab} defaultValue={initialTab}>
         <Tabs.List>
           <Tabs.Trigger value="advance">เบิกเงินล่วงหน้า</Tabs.Trigger>
           <Tabs.Trigger value="leave">ลางาน</Tabs.Trigger>

@@ -18,13 +18,13 @@ export async function noticesFor(employee: string, punches: EmployeeActivity["pu
       id: `lv-${leave._id}-${leave.status}`,
       title: `ใบลา${verdict(leave.status)}`,
       timestamp: leave.decidedAt ?? leave.createdAt,
-      href: "/requests",
+      href: "/requests?tab=leave",
     })),
     ...decidedRequests.map(request => ({
       id: `rq-${request._id}-${request.status}`,
       title: `${REQUEST_TITLE[request.kind]}${verdict(request.status)}`,
       timestamp: request.decidedAt ?? request.createdAt,
-      href: request.kind === "advance" ? "/requests" : "/documents",
+      href: request.kind === "advance" ? "/requests?tab=advance" : request.kind === "punch" ? "/requests?tab=fix" : "/documents",
     })),
   ];
 
