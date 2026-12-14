@@ -8,7 +8,8 @@ import { DocumentsClient, type DocRequest } from "./documents-client";
 // Per-employee data: always rendered per request, so don't require an instant (prerendered) navigation shell.
 export const instant = false;
 
-export default async function DocumentsPage() {
+export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const me = await requireEmployee();
   const { requests } = await collections();
   const [slips, rows, docs] = await Promise.all([
@@ -30,7 +31,7 @@ export default async function DocumentsPage() {
   return (
     <>
       <PageHeader title="เอกสารของฉัน" subtitle="สลิปเงินเดือน และหนังสือรับรอง" />
-      <DocumentsClient months={slips.map((s) => s.month)} requestable={requestable} requests={initial} branchName={me.branch?.name ?? ""} certificateTitles={{ work: docs.certificate.work.title, salary: docs.certificate.salary.title }} />
+      <DocumentsClient initialTab={tab === "certificate" ? "certificate" : "slip"} months={slips.map((s) => s.month)} requestable={requestable} requests={initial} branchName={me.branch?.name ?? ""} certificateTitles={{ work: docs.certificate.work.title, salary: docs.certificate.salary.title }} />
     </>
   );
 }

@@ -24,7 +24,7 @@ export async function noticesFor(employee: string, punches: EmployeeActivity["pu
       id: `rq-${request._id}-${request.status}`,
       title: `${REQUEST_TITLE[request.kind]}${verdict(request.status)}`,
       timestamp: request.decidedAt ?? request.createdAt,
-      href: request.kind === "advance" ? "/requests?tab=advance" : request.kind === "punch" ? "/requests?tab=fix" : "/documents",
+      href: request.kind === "advance" ? "/requests?tab=advance" : request.kind === "punch" ? "/requests?tab=fix" : request.kind === "certificate" ? "/documents?tab=certificate" : "/documents",
     })),
   ];
 
